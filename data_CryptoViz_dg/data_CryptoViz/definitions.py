@@ -1,17 +1,25 @@
 import dagster as dg
 import datetime as dt
-from data_CryptoViz import assets  # noqa: TID252
-from .assets import MvrvScore, UniqueAddress
-all_assets = dg.load_assets_from_modules([assets])
+from data_CryptoViz.assets import assets_history
+from data_CryptoViz.assets import assets_price, assets_load 
+from data_CryptoViz.resources import MvrvScore, UniqueAddress, FearAndGreed
+all_assets = dg.load_assets_from_modules([assets_history,assets_load,assets_price])
 
 defs = dg.Definitions(
     all_assets,
     # Define configuration values
     resources={
         "mvrv_score": MvrvScore(
-            startday=dt.datetime.now().strftime("YYYY-MM-DD"),
-            endday=(dt.datetime.now()-dt.timedelta(days=365)).strftime("YYYY-MM-DD")
+            startDay=(dt.datetime.now()-dt.timedelta(days=365)).strftime("%Y-%m-%d"),
+            endDay=dt.datetime.now().strftime("%Y-%m-%d")
+            ),
+        "unique_address" : UniqueAddress(
+            startDay="",
+            timespan=""
         ),
-        "unique_address" : UniqueAddress()
+        "fear_and_greed": FearAndGreed(
+            numberDay=365
+        )
+
     },
 )
