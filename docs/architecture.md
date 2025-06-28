@@ -1,87 +1,114 @@
-# Architecture du Projet CryptoBot
+# Architecture CryptoViz
 
-## 1. Introduction
+## 🏗️ Vue d'ensemble
 
-Le projet CryptoBot est conçu autour d'une architecture modulaire et conteneurisée, tirant parti de Docker Compose pour orchestrer plusieurs services interdépendants. Cette approche garantit une facilité de déploiement, une isolation des composants et une scalabilité potentielle.
+CryptoViz est une plateforme d'analyse de Bitcoin basée sur une architecture microservices conteneurisée avec Docker Compose.
 
-## 2. Vue d'Ensemble de l'Architecture
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   APIs Externes │    │   Dagster ETL   │    │   PostgreSQL    │
+│                 │───▶│                 │───▶│                 │
+│ • CoinGecko     │    │ • Extraction    │    │ • Stockage      │
+│ • Alternative.me│    │ • Transformation│    │ • Persistance   │
+│ • Blockchain.info│   │ • Chargement    │    │                 │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+                                │                       │
+                                ▼                       ▼
+                       ┌─────────────────┐    ┌─────────────────┐
+                       │   Streamlit UI  │    │   Dagster UI    │
+                       │                 │    │                 │
+                       │ • Dashboard     │    │ • Monitoring    │
+                       │ • Visualisation │    │ • Orchestration │
+                       │ • Recommandations│   │ • Assets        │
+                       └─────────────────┘    └─────────────────┘
+```
 
-L'architecture se compose des principaux services suivants, qui collaborent pour collecter, transformer, stocker et visualiser les données du marché crypto :
+## 🔧 Services Docker
 
-* **Base de Données (PostgreSQL) :** Le cœur du stockage des données transformées.
+### 1. Base de Données (`cryptoviz_db`)
+- **Technologie** : PostgreSQL 17.5 Alpine
+- **Rôle** : Stockage persistant des données transformées
+- **Port** : 5432 (externe)
+- **Volume** : `db_data` (persistance)
+- **Réseau** : Accessible via `cryptoviz_db` (interne)
 
-* **Plateforme ETL (Dagster) :** Gère les pipelines d'ingestion et de transformation des données.
+### 2. Pipeline ETL (`dagster_ui` + `dagster_daemon`)
+- **Technologie** : Dagster avec workspace.yaml
+- **Rôle** : Orchestration des pipelines de données
+- **Port** : 3000 (UI)
+- **Fonctions** :
+  - Extraction depuis APIs externes
+  - Transformation des données
+  - Chargement en PostgreSQL
+  - Monitoring et planification
 
-* **Application de Visualisation (Streamlit) :** Présente les données sous forme de tableau de bord interactif.
+### 3. Interface Utilisateur (`streamlit_app`)
+- **Technologie** : Streamlit
+- **Rôle** : Tableau de bord interactif
+- **Port** : 8501
+- **Fonctions** :
+  - Visualisation des métriques
+  - Analyse technique
+  - Recommandations
 
-[Image of Architecture Diagram - À insérer ici un diagramme visuel de l'architecture]
+## 📊 Flux de Données
 
-## 3. Détail des Composants
+### Phase 1 : Extraction
+```python
+# Assets d'extraction
+json_mvrv              # MVRV Z-Score depuis bitcoin-data.com
+json_unique_address    # Adresses actives depuis Blockchain.info
+json_fear_and_greed    # Sentiment depuis Alternative.me
+json_price_history     # Prix depuis CoinGecko
+```
 
-### 3.1. Base de Données (PostgreSQL) - Service `cryptoviz_db`
+### Phase 2 : Transformation
+```python
+# Assets de transformation
+dataframe_mvrv         # Nettoyage MVRV
+dataframe_unique_address # Nettoyage adresses
+dataframe_fear_and_greed # Nettoyage sentiment
+dataframe_price_history  # Nettoyage prix
+dataframe_history_indicator # Jointures et agrégations
+```
 
-* **Rôle :** Stockage persistant des données nettoyées, transformées et prêtes à l'emploi. C'est la source de vérité pour l'application Streamlit.
+### Phase 3 : Chargement
+```python
+# Assets de chargement
+market_data           # Table des données de marché
+history_metrics       # Table des métriques historiques
+```
 
-* **Image Docker :** `postgres:17.5-alpine3.22` (une version légère et récente).
+### Phase 4 : Consommation
+```python
+# Application Streamlit
+# Requête SQL → Visualisation → Recommandations
+```
 
-* **Configuration :**
+## 🔄 Orchestration
 
-    * Le nom de la base de données (`CryptoViz`), l'utilisateur (`steven`) et le mot de passe sont configurés via des variables d'environnement (`.env`).
+### Dépendances Docker Compose
+```
+cryptoviz_db (PostgreSQL)
+    ↓ (healthy)
+dagster_ui (Dagster Interface)
+    ↓ (healthy)
+dagster_daemon (Dagster Background)
+    ↓ (started)
+streamlit_app (Interface Utilisateur)
+```
 
-    * Les données sont persistées via un volume nommé (`db_data`) pour éviter la perte de données lors de la suppression ou la recréation des conteneurs.
+### Health Checks
+- **PostgreSQL** : `pg_isready` toutes les 5s
+- **Dagster UI** : GraphQL endpoint toutes les 15s
+- **Streamlit** : Dépend de PostgreSQL healthy
 
-* **Accès :** Les autres services Docker (Dagster, Streamlit) y accèdent via le nom de service `cryptoviz_db` sur le réseau Docker interne. L'accès externe est possible via le port `5432` mappé sur l'hôte.
+## 🔒 Sécurité
 
-### 3.2. Plateforme ETL (Dagster)
+- Fichier `.env` non versionné
+- Template `.env.template` fourni
+- Variables sensibles isolées
+- Réseau Docker interne
+- Ports exposés minimaux
 
-Dagster est utilisé pour définir, exécuter et monitorer les pipelines de données. Il est composé de deux services principaux :
-
-#### 3.2.1. Interface Utilisateur Dagster (Dagit) - Service `dagster_ui`
-
-* **Rôle :** Fournit une interface web pour visualiser les assets de données, lancer et surveiller les exécutions (runs), et inspecter les logs. C'est l'outil de gestion du pipeline ETL.
-
-* **Image Docker :** Construite localement à partir de `Dockerfile.dagster` (situé dans `src/dagster_platform/`).
-
-* **Accès :** Accessible via un port mappé sur l'hôte (par défaut `3000`).
-
-* **Dépendances :** Nécessite que `cryptoviz_db` soit "healthy" avant de démarrer, garantissant que la base de données est prête.
-
-#### 3.2.2. Démon Dagster - Service `dagster_daemon`
-
-* **Rôle :** Exécute les processus d'arrière-plan de Dagster, tels que les planifications (schedules) pour l'exécution automatique des pipelines, les capteurs (sensors) et la coordination des exécutions en file d'attente.
-
-* **Image Docker :** Construite localement à partir du même `Dockerfile.dagster` que `dagster_ui`.
-
-* **Dépendances :** Nécessite que `cryptoviz_db` et `dagster_ui` soient "healthy" avant de démarrer, assurant que la base de données et l'interface Dagster sont fonctionnelles.
-
-### 3.3. Application de Visualisation (Streamlit) - Service `streamlit_app`
-
-* **Rôle :** Fournit l'interface utilisateur graphique sous forme de tableau de bord pour afficher les données traitées par le pipeline ETL.
-
-* **Image Docker :** Construite localement à partir de `Dockerfile.streamlit` (situé dans `src/streamlit_app/`).
-
-* **Accès :** Accessible via un port mappé sur l'hôte (par défaut `8501`).
-
-* **Dépendances :** Nécessite que `cryptoviz_db` soit "healthy" et que `dagster_ui` ait démarré, garantissant que la base de données est disponible et que le pipeline est potentiellement prêt à l'emploi.
-
-## 4. Flux de Données
-
-Le flux de données suit un modèle ETL classique :
-
-1.  **Extraction :** Les assets Dagster (`json_mvrv`, `json_unique_address`, `json_fear_and_greed`, `json_price_history`) effectuent des appels à diverses APIs externes pour extraire les données brutes.
-
-2.  **Transformation :** Les assets suivants (`dataframe_mvrv`, `dataframe_unique_address`, `dataframe_fear_and_greed`, `dataframe_price_history`, `dataframe_unique_price_history`) nettoient, structurent et transforment ces données brutes en DataFrames Pandas. L'asset `dataframe_history_indicator` réalise des jointures et des agrégations supplémentaires.
-
-3.  **Chargement :** Les assets finaux (`market_data`, `history_metrics`) chargent les DataFrames transformés dans les tables correspondantes de la base de données PostgreSQL (`cryptoviz_db`).
-
-4.  **Consommation :** L'application Streamlit (`streamlit_app`) se connecte à la base de données PostgreSQL pour récupérer les données transformées et les visualiser sur le tableau de bord.
-
-## 5. Gestion des Configurations et des Secrets
-
-* Les configurations sensibles (identifiants de base de données, clés d'API) sont gérées via un fichier `.env` à la racine du projet. Ce fichier n'est **jamais** versionné.
-
-* Un fichier `.env.template` est fourni pour documenter les variables requises.
-
-* Docker Compose injecte ces variables d'environnement dans les conteneurs au démarrage.
-
-Cette architecture est conçue pour être robuste, facile à développer et à maintenir, et prête pour une intégration continue/déploiement continu.
+Cette architecture garantit une séparation claire des responsabilités, une facilité de maintenance et une évolutivité future.
