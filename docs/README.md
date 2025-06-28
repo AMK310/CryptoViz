@@ -69,7 +69,7 @@ docker-compose down
 
 ### Accéder à la base de données
 ```bash
-docker exec -it cryptoviz_db psql -U $ETL_USER_POSTGRESQL -d cryptoviz_data
+docker exec -it cryptoviz_db psql -U $ETL_USER_POSTGRESQL -d $ETL_POSTGRESQL_DB_NAME
 ```
 
 ## 🔧 Développement local (Optionnel)
