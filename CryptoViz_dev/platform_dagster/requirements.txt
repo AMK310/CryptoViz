@@ -1,0 +1,7 @@
+dagster
+dagster-webserver
+pandas
+psycopg2-binary
+sqlalchemy
+python-dotenv
+requests

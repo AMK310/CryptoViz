@@ -1,0 +1,142 @@
+# Version de la syntaxe Docker Compose utilisée. La version '3.8' est courante et stable.
+# REMARQUE : Il est recommandé de retirer cette ligne pour utiliser la dernière Compose Specification.
+# version: '3.8'
+
+# Section des services, où chaque entrée représente un conteneur qui sera lancé.
+services:
+  # Service de la base de données PostgreSQL
+  cryptoviz_db:
+    # Utilise l'image PostgreSQL officielle. '17.5-alpine3.22' est une version récente et légère (basée sur Alpine Linux).
+    image: postgres:17.5-alpine3.22
+    # Nom du conteneur. Facilite l'identification dans Docker.
+    container_name: cryptoviz_db
+    # Variables d'environnement passées au conteneur PostgreSQL pour sa configuration.
+    # Ces valeurs sont chargées depuis votre fichier .env (par exemple, POSTGRES_DB=cryptoviz_data).
+    environment:
+      POSTGRES_DB: ${ETL_POSTGRESQL_DB_NAME}      # Nom de la base de données à créer
+      POSTGRES_USER: ${ETL_USER_POSTGRESQL}       # Nom d'utilisateur de la base de données
+      POSTGRES_PASSWORD: ${ETL_PSWD_POSTGRESQL}   # Mot de passe de l'utilisateur
+    # Mappage des ports : "PORT_SUR_L_HOTE:PORT_DANS_LE_CONTENEUR".
+    # Permet d'accéder à la base de données depuis votre machine hôte via le port défini dans HOST_PORT_POSTGRESQL.
+    ports:
+      - "${ETL_POSTGRESQL_DB_PORT}:5432"
+    # Persistance des données :
+    # 'db_data' est un volume nommé (défini en bas du fichier) qui va stocker les données de la base.
+    # Cela garantit que vos données ne sont pas perdues si le conteneur est supprimé.
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    # Vérification de l'état de santé du service.
+    # Dagster et Streamlit attendront que la base de données soit "healthy" (prête) avant de démarrer.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"] # Commande pour vérifier la connexion
+      interval: 5s    # Vérifie toutes les 5 secondes
+      timeout: 5s     # Temps maximum pour que la commande réponde
+      retries: 5      # Nombre de tentatives avant de marquer le service comme "unhealthy"
+
+  # Service de l'interface utilisateur de Dagster (Dagit)
+  dagster_ui:
+    # Indique à Docker Compose de construire l'image localement.
+    build:
+      context: . # Le contexte de construction est le répertoire courant (là où se trouve docker-compose.yml)
+      dockerfile: ./02_platform_dagster/Dockerfile.dagster # Chemin vers votre Dockerfile Dagster
+    # Nom du conteneur.
+    container_name: dagster_ui
+    # MODIFICATION IMPORTANTE ICI : Utilise dagster-webserver avec workspace.yaml
+    # Ne lance plus le daemon intégré à Dagit.
+    command: dagster-webserver -h 0.0.0.0 -p 3000 -w /opt/dagster/app/dagster_project/workspace.yaml
+    # Variables d'environnement passées au conteneur Dagster UI.
+    # Permet à l'application Dagster de se connecter à la base de données.
+    environment:
+      ETL_USER_POSTGRESQL: ${ETL_USER_POSTGRESQL}
+      ETL_PSWD_POSTGRESQL: ${ETL_PSWD_POSTGRESQL}
+      ETL_POSTGRESQL_DB_NAME: ${ETL_POSTGRESQL_DB_NAME}
+      ETL_POSTGRESQL_DB_HOST: ${ETL_POSTGRESQL_DB_HOST}   # IMPORTANT : Nom du service DB dans Docker Compose (pas localhost)
+      ETL_POSTGRESQL_DB_PORT: ${ETL_POSTGRESQL_DB_PORT}                        # Port interne de PostgreSQL
+      DAGSTER_HOME: /opt/dagster/app/dagster_home
+      PYTHONPATH: /opt/dagster/app/dagster_project
+    # Mappage des ports : Accès à l'interface Dagster depuis votre machine hôte.
+    ports:
+      - "${HOST_PORT_DAGSTER_UI}:3000"
+    # HEALTHCHECK MIS À JOUR
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -X POST -H 'Content-Type: application/json' -d '{\"query\":\"{__typename}\"}' http://localhost:3000/graphql || exit 1"]
+      interval: 15s # Augmenter l'intervalle de vérification
+      timeout: 10s  # Augmenter le temps d'attente pour la réponse
+      retries: 10   # Augmenter le nombre de tentatives
+    # Monte votre code source Dagster du dossier local '02_platform_dagster'
+    # dans le conteneur. Cela permet des modifications en direct sans reconstruire l'image.
+    volumes:
+      - ./02_platform_dagster:/opt/dagster/app/dagster_project
+      - dagster_home_data:/opt/dagster/app/dagster_home
+    # Dépendances : Ce service ne démarrera que lorsque 'cryptoviz_db' sera "healthy" (prêt).
+    depends_on:
+      cryptoviz_db:
+        condition: service_healthy
+
+  # Service du démon Dagster (pour les planifications et capteurs)
+  dagster_daemon:
+    # Construit l'image Dagster de la même manière que pour dagster_ui.
+    build:
+      context: .
+      dockerfile: ./02_platform_dagster/Dockerfile.dagster
+    # Nom du conteneur.
+    container_name: dagster_daemon
+    # MODIFICATION IMPORTANTE ICI : Utilise dagster-daemon start avec workspace.yaml
+    command: dagster-daemon run -w /opt/dagster/app/dagster_project/workspace.yaml
+    # Variables d'environnement pour la connexion à la base de données, comme pour dagster_ui.
+    environment:
+      ETL_USER_POSTGRESQL: ${ETL_USER_POSTGRESQL}
+      ETL_PSWD_POSTGRESQL: ${ETL_PSWD_POSTGRESQL}
+      ETL_POSTGRESQL_DB_NAME: ${ETL_POSTGRESQL_DB_NAME}
+      ETL_POSTGRESQL_DB_HOST: ${ETL_POSTGRESQL_DB_HOST}
+      ETL_POSTGRESQL_DB_PORT: ${ETL_POSTGRESQL_DB_PORT}
+      DAGSTER_HOME: /opt/dagster/app/dagster_home
+      PYTHONPATH: /opt/dagster/app/dagster_project
+    # Monte le code source Dagster pour que le démon puisse le lire.
+    volumes:
+      - ./02_platform_dagster:/opt/dagster/app/dagster_project
+      - dagster_home_data:/opt/dagster/app/dagster_home
+    # Dépendances : Ce service ne démarrera que lorsque 'cryptoviz_db' et 'dagster_ui' seront "healthy".
+    depends_on:
+      cryptoviz_db:
+        condition: service_healthy
+      dagster_ui:
+        condition: service_healthy # Le daemon dépend du UI pour l'instance Dagster
+
+  # Service de l'application Streamlit (interface front-end)
+  streamlit_app:
+    # Indique à Docker Compose de construire l'image Streamlit.
+    build:
+      context: .
+      dockerfile: ./04_front_end_streamlit_app/Dockerfile.streamlit # Chemin vers votre Dockerfile Streamlit
+    # Nom du conteneur.
+    container_name: streamlit_app
+    # Commande pour lancer l'application Streamlit.
+    command: streamlit run /app/streamlit_project/app.py --server.port 8501 --server.address 0.0.0.0
+    # Variables d'environnement pour la connexion de Streamlit à la base de données.
+    environment:
+      ETL_USER_POSTGRESQL: ${ETL_USER_POSTGRESQL}
+      ETL_PSWD_POSTGRESQL: ${ETL_PSWD_POSTGRESQL}
+      ETL_POSTGRESQL_DB_NAME: ${ETL_POSTGRESQL_DB_NAME}
+      ETL_POSTGRESQL_DB_HOST: ${ETL_POSTGRESQL_DB_HOST}      # IMPORTANT : Le nom du service DB (pas localhost)
+      ETL_POSTGRESQL_DB_PORT: ${ETL_POSTGRESQL_DB_PORT}      # Port interne du conteneur Postgres
+    # Mappage des ports : Accès à l'application Streamlit depuis votre machine hôte.
+    ports:
+      - "${HOST_PORT_STREAMLIT}:8501" # Mappez le port Streamlit
+    # Monte votre code source Streamlit pour des modifications en direct.
+    volumes:
+      - ./04_front_end_streamlit_app:/app/streamlit_project
+    # Dépendances :
+    # Streamlit attend que la DB soit prête.
+    # Il attend aussi que l'UI de Dagster ait démarré (facultatif mais logique si Streamlit en dépend).
+    depends_on:
+      cryptoviz_db:
+        condition: service_healthy
+      dagster_ui:
+        condition: service_started
+
+# Définition des volumes nommés.
+# 'db_data' est utilisé par le service cryptoviz_db pour persister ses données sur l'hôte.
+volumes:
+  db_data:
+  dagster_home_data:

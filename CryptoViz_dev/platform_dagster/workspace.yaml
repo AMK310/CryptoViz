@@ -1,0 +1,4 @@
+# 02_platform_dagster/workspace.yaml
+load_from:
+  - python_file:
+      relative_path: definitions.py
