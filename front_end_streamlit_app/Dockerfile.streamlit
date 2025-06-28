@@ -1,10 +1,10 @@
-# ./04_front_end_streamlit_app/Dockerfile.streamlit
+# ./front_end_streamlit_app/Dockerfile.streamlit
 FROM python:3.9-alpine
 
 WORKDIR /app/streamlit_project
 
 # Copier le fichier requirements.txt
-COPY 04_front_end_streamlit_app/requirements.txt .
+COPY front_end_streamlit_app/requirements.txt .
 
 # Installer les dépendances
 RUN pip install --no-cache-dir -r requirements.txt

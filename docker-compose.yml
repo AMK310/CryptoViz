@@ -38,7 +38,7 @@ services:
     # Indique à Docker Compose de construire l'image localement.
     build:
       context: . # Le contexte de construction est le répertoire courant (là où se trouve docker-compose.yml)
-      dockerfile: ./02_platform_dagster/Dockerfile.dagster # Chemin vers votre Dockerfile Dagster
+      dockerfile: ./platform_dagster/Dockerfile.dagster # Chemin vers votre Dockerfile Dagster
     # Nom du conteneur.
     container_name: dagster_ui
     # MODIFICATION IMPORTANTE ICI : Utilise dagster-webserver avec workspace.yaml
@@ -63,10 +63,10 @@ services:
       interval: 15s # Augmenter l'intervalle de vérification
       timeout: 10s  # Augmenter le temps d'attente pour la réponse
       retries: 10   # Augmenter le nombre de tentatives
-    # Monte votre code source Dagster du dossier local '02_platform_dagster'
+    # Monte votre code source Dagster du dossier local 'platform_dagster'
     # dans le conteneur. Cela permet des modifications en direct sans reconstruire l'image.
     volumes:
-      - ./02_platform_dagster:/opt/dagster/app/dagster_project
+      - ./platform_dagster:/opt/dagster/app/dagster_project
       - dagster_home_data:/opt/dagster/app/dagster_home
     # Dépendances : Ce service ne démarrera que lorsque 'cryptoviz_db' sera "healthy" (prêt).
     depends_on:
@@ -78,7 +78,7 @@ services:
     # Construit l'image Dagster de la même manière que pour dagster_ui.
     build:
       context: .
-      dockerfile: ./02_platform_dagster/Dockerfile.dagster
+      dockerfile: ./platform_dagster/Dockerfile.dagster
     # Nom du conteneur.
     container_name: dagster_daemon
     # MODIFICATION IMPORTANTE ICI : Utilise dagster-daemon start avec workspace.yaml
@@ -94,7 +94,7 @@ services:
       PYTHONPATH: /opt/dagster/app/dagster_project
     # Monte le code source Dagster pour que le démon puisse le lire.
     volumes:
-      - ./02_platform_dagster:/opt/dagster/app/dagster_project
+      - ./platform_dagster:/opt/dagster/app/dagster_project
       - dagster_home_data:/opt/dagster/app/dagster_home
     # Dépendances : Ce service ne démarrera que lorsque 'cryptoviz_db' et 'dagster_ui' seront "healthy".
     depends_on:
@@ -108,7 +108,7 @@ services:
     # Indique à Docker Compose de construire l'image Streamlit.
     build:
       context: .
-      dockerfile: ./04_front_end_streamlit_app/Dockerfile.streamlit # Chemin vers votre Dockerfile Streamlit
+      dockerfile: ./front_end_streamlit_app/Dockerfile.streamlit # Chemin vers votre Dockerfile Streamlit
     # Nom du conteneur.
     container_name: streamlit_app
     # Commande pour lancer l'application Streamlit.
@@ -125,7 +125,7 @@ services:
       - "${HOST_PORT_STREAMLIT}:8501" # Mappez le port Streamlit
     # Monte votre code source Streamlit pour des modifications en direct.
     volumes:
-      - ./04_front_end_streamlit_app:/app/streamlit_project
+      - ./front_end_streamlit_app:/app/streamlit_project
     # Dépendances :
     # Streamlit attend que la DB soit prête.
     # Il attend aussi que l'UI de Dagster ait démarré (facultatif mais logique si Streamlit en dépend).
