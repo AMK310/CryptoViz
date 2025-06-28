@@ -1,4 +1,4 @@
-# CryptoViz - Plateforme d'Analyse Cryptomonnaies
+# CryptoViz - Plateforme d'Analyse Bitcoin
 
 Ce dépôt contient une plateforme complète d'analyse des données Bitcoin, comprenant un pipeline ETL avec Dagster et une interface utilisateur Streamlit.
 
@@ -94,7 +94,7 @@ streamlit run app.py
 ## 📁 Structure du projet
 
 ```
-cryptoViz-dev/
+cryptoViz/
 ├── docker-compose.yml                    # Configuration Docker Compose
 ├── platform_dagster/                     # Pipeline ETL avec Dagster
 │   ├── assets/                          # Assets Dagster (extraction/transformation)
@@ -117,9 +117,8 @@ cryptoViz-dev/
 │   ├── requirements.txt                # Dépendances Python Streamlit
 │   └── Dockerfile.streamlit            # Image Docker Streamlit
 └── docs/                               # Documentation
-    ├── README.md                       # Ce fichier
-    ├── README2.md                      # Documentation supplémentaire
-    └── architecture.md                 # Architecture détaillée
+    ├── README.md                       # Documentation du projet
+    └── architecture.md                 # Architecture du projet
 ```
 
 ## 🆘 Dépannage
