@@ -3,7 +3,6 @@ import pandas as pd
 import numpy as np
 from sqlalchemy import create_engine, text
 import os
-from dotenv import load_dotenv
 import logging
 import traceback
 
@@ -11,16 +10,13 @@ import traceback
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-# Charger les variables d'environnement
-load_dotenv()
-
 # -----------------------
 # Configuration de la base de données PostgreSQL
 # -----------------------
 DB_USER = os.getenv("ETL_USER_POSTGRESQL")
 DB_PASSWORD = os.getenv("ETL_PSWD_POSTGRESQL")
 DB_HOST = os.getenv("ETL_POSTGRESQL_DB_HOST")
-DB_PORT = os.getenv("ETL_POSTGRESQL_DB_PORT")
+DB_PORT = 5432
 DB_NAME = os.getenv("ETL_POSTGRESQL_DB_NAME")
 
 logger.info(f"DB_USER: {DB_USER}")
