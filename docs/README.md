@@ -1,58 +1,107 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ton_user/cryptoViz/main/docs/banner_cryptoviz.png" alt="CryptoViz Banner" width="800"/>
+</p>
+
+<p align="center">
+  <b>Plateforme complète d'analyse Bitcoin</b> — collecte de données, traitement automatisé (ETL avec Dagster), et interface utilisateur moderne avec Streamlit. Hébergement PostgreSQL externalisé via une VM pour une persistance robuste.
+</p>
+
+<p align="center">
+  <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3.10-blue?logo=python"></a>
+  <a href="https://dagster.io/"><img alt="Dagster" src="https://img.shields.io/badge/ETL-Dagster-3BAFDA?logo=dagster"></a>
+  <a href="https://streamlit.io/"><img alt="Streamlit" src="https://img.shields.io/badge/Frontend-Streamlit-FF4B4B?logo=streamlit"></a>
+  <a href="https://www.postgresql.org/"><img alt="PostgreSQL" src="https://img.shields.io/badge/DB-PostgreSQL-336791?logo=postgresql"></a>
+  <a href="https://www.docker.com/"><img alt="Docker" src="https://img.shields.io/badge/Stack-Docker-2496ED?logo=docker"></a>
+</p>
+
+-----
+
 # CryptoViz - Plateforme d'Analyse Bitcoin
 
-Ce dépôt contient une plateforme complète d'analyse des données Bitcoin, comprenant un pipeline ETL avec Dagster et une interface utilisateur Streamlit.
+Ce dépôt contient une plateforme complète d'analyse des données Bitcoin, comprenant un pipeline ETL avec Dagster et une interface utilisateur Streamlit. La base de données PostgreSQL est hébergée sur une machine virtuelle (VM) externe pour une meilleure scalabilité et persistance des données. **La configuration initiale de cette VM a déjà été effectuée par Steven.**
+
+-----
 
 ## 📋 Sommaire
 
-1. [Prérequis](#-prérequis)
-2. [Démarrage en 3 étapes](#-démarrage-en-3-étapes)
-3. [Initialisation des données](#-initialisation-des-données)
-4. [Commandes utiles](#️-commandes-utiles)
-5. [Développement local](#-développement-local-optionnel)
-6. [Structure du projet](#-structure-du-projet)
-7. [Dépannage](#-dépannage)
-8. [Fonctionnalités](#-fonctionnalités)
+1.  [Prérequis](https://www.google.com/search?q=%23-pr%C3%A9requis)
+2.  [Configuration de la VM PostgreSQL](https://www.google.com/search?q=%23-configuration-de-la-vm-postgresql)
+3.  [Démarrage en 3 étapes](https://www.google.com/search?q=%23-d%C3%A9marrage-en-3-%C3%A9tapes)
+4.  [Initialisation des données](https://www.google.com/search?q=%23-initialisation-des-donn%C3%A9es)
+5.  [Commandes utiles](https://www.google.com/search?q=%23%EF%B8%8F-commandes-utiles)
+6.  [Développement local](https://www.google.com/search?q=%23-d%C3%A9veloppement-local-optionnel)
+7.  [Structure du projet](https://www.google.com/search?q=%23-structure-du-projet)
+8.  [Dépannage](https://www.google.com/search?q=%23-d%C3%A9pannage)
+9.  [Fonctionnalités](https://www.google.com/search?q=%23-fonctionnalit%C3%A9s)
+
+-----
 
 ## Prérequis
 
-- **Docker Desktop** (recommandé pour l'ensemble de la stack) : [Télécharger Docker Desktop](https://www.docker.com/products/docker-desktop/)
+  - **Docker Desktop** (recommandé pour l'ensemble de la stack) : [Télécharger Docker Desktop](https://www.docker.com/products/docker-desktop/)
+  - **PGAdmin 4** (pour explorer la base de données sur la VM) : [Télécharger PGAdmin 4](https://www.pgadmin.org/download/)
+      * *Note : Les identifiants de connexion vous seront fournis séparément.*
+
+-----
+
+## ☁️ Configuration de la VM PostgreSQL
+
+**Cette partie du travail a déjà été effectuée par Steven.** La base de données PostgreSQL est installée et configurée sur la VM pour accepter les connexions depuis votre machine locale. Les utilisateurs pour ce projet (`steven`, `alexandre`, `amine`) sont créés, et les accès sont configurés dans `pg_hba.conf`.
+
+Vous n'avez pas besoin de refaire ces étapes. Passez directement à la section de Démarrage.
+
+-----
 
 ## 🚀 Démarrage en 3 étapes
 
-### 1. Configuration
+### 1\. Configuration Locale
+
 ```bash
 # Copier le template d'environnement
 cp .env.template .env
 
-# Éditer le fichier .env avec vos identifiants
-# Remplacer seulement :
-# ETL_USER_POSTGRESQL=votre_user_ici
-# ETL_PSWD_POSTGRESQL=votre_mot_de_passe_secret_ici
+# Éditer le fichier .env avec les identifiants PostgreSQL de la VM
+# Utilisez l'utilisateur 'steven' pour les applications Dagster/Streamlit.
+# Les valeurs nécessaires vous seront fournies séparément.
+# Remplacez :
+ETL_USER_POSTGRESQL=steven
+ETL_PSWD_POSTGRESQL=le_mot_de_passe_de_steven_ici
+ETL_POSTGRESQL_DB_HOST=IP_PUBLIQUE_DE_VOTRE_VM # L'IP publique de la VM
 ```
 
-### 2. Lancement
+### 2\. Lancement des Services Docker
+
+Assurez-vous d'être à la racine du projet `cryptoViz`.
+
 ```bash
-# Démarrer tous les services
+# Démarrer tous les services et reconstruire les images (important après modifications)
 docker-compose up --build -d
 ```
 
-### 3. Accès
-- **Streamlit** : http://localhost:8501
-- **Dagster** : http://localhost:3000
+### 3\. Accès aux Applications
+
+  - **Streamlit** : [http://localhost:8501](https://www.google.com/search?q=http://localhost:8501)
+  - **Dagster** : [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000)
+
+-----
 
 ## 📊 Initialisation des données
 
-1. **Ouvrir Dagster** : http://localhost:3000
-2. **Aller dans "Assets"**
-3. **Matérialiser** :
-   - `assets_load`
-   - `assets_history`
-   - `assets_price`
-4. **Vider le cache Streamlit** : Menu → Clear cache
+1.  **Ouvrir Dagster** : [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000)
+2.  **Aller dans "Assets"**
+3.  **Matérialiser les assets suivants dans l'ordre** (ou via un Run en sélectionnant tous les assets) :
+      * `assets_load`
+      * `assets_history`
+      * `assets_price`
+4.  Ces opérations vont extraire, transformer et charger les données dans votre base de données PostgreSQL sur la VM.
+5.  **Vider le cache Streamlit** (si nécessaire, via l'icône hamburger en haut à droite de l'app Streamlit → Clear cache) pour s'assurer qu'il charge les données fraîches de la BDD.
+
+-----
 
 ## 🛠️ Commandes utiles
 
 ### Voir les logs
+
 ```bash
 # Tous les services
 docker-compose logs -f
@@ -63,18 +112,40 @@ docker-compose logs -f dagster_ui
 ```
 
 ### Arrêter les services
+
 ```bash
 docker-compose down
 ```
 
-### Accéder à la base de données
+### Accéder à la base de données depuis votre machine locale (via PGAdmin 4)
+
+Lancez PGAdmin 4 et configurez une nouvelle connexion de serveur avec les paramètres suivants (les détails de connexion vous seront fournis séparément) :
+
+  * **Host/address :** L'**adresse IP PUBLIQUE de votre VM**
+  * **Port :** `5432`
+  * **Maintenance database :** `cryptoviz_db`
+  * **Username :** `steven`, `alexandre`, ou `amine` (selon l'utilisateur que vous souhaitez utiliser)
+  * **Password :** Le mot de passe associé à l'utilisateur choisi
+
+-----
+
+### Redémarrer complètement les services Docker (avec nettoyage des volumes)
+
+Utile en cas de problèmes persistants ou pour un redémarrage propre.
+
 ```bash
-docker exec -it cryptoviz_db psql -U $ETL_USER_POSTGRESQL -d $ETL_POSTGRESQL_DB_NAME
+docker-compose down -v
+docker-compose up --build -d
 ```
+
+-----
 
 ## 🔧 Développement local (Optionnel)
 
-### Option : Tout en local
+Cette option est pour développer sans Docker Compose pour la base de données. Non recommandée si vous utilisez une BDD distante.
+
+### Option : Tout en local (y compris la BDD)
+
 ```bash
 # Installer PostgreSQL localement
 # Puis modifier .env :
@@ -91,26 +162,30 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+-----
+
 ## 📁 Structure du projet
 
 ```
 cryptoViz/
-├── docker-compose.yml                    # Configuration Docker Compose
-├── platform_dagster/                     # Pipeline ETL avec Dagster
-│   ├── assets/                          # Assets Dagster (extraction/transformation)
+├── docker-compose.yml                  # Configuration Docker Compose
+├── .env.template                       # Modèle pour le fichier .env
+├── .env                                # Fichier de variables d'environnement (non versionné)
+├── platform_dagster/                   # Pipeline ETL avec Dagster
+│   ├── assets/                         # Assets Dagster (extraction/transformation)
 │   │   ├── assets_history.py           # Données historiques et métriques
 │   │   ├── assets_price.py             # Données de prix et marché
 │   │   └── assets_load.py              # Chargement des données
-│   ├── resources.py                     # Ressources externes (APIs)
-│   ├── definitions.py                   # Définitions Dagster
-│   ├── workspace.yaml                   # Configuration workspace Dagster
-│   ├── requirements.txt                 # Dépendances Python Dagster
-│   └── Dockerfile.dagster               # Image Docker Dagster
-├── front_end_streamlit_app/             # Interface utilisateur Streamlit
+│   ├── resources.py                    # Ressources externes (APIs)
+│   ├── definitions.py                  # Définitions Dagster
+│   ├── workspace.yaml                  # Configuration workspace Dagster
+│   ├── requirements.txt                # Dépendances Python Dagster
+│   └── Dockerfile.dagster              # Image Docker Dagster
+├── front_end_streamlit_app/            # Interface utilisateur Streamlit
 │   ├── app.py                          # Application principale
 │   ├── pages/                          # Pages supplémentaires
-│   │   ├── 1_Dashboard.py             # Page tableau de bord
-│   │   └── 2_Recommendations.py       # Page recommandations
+│   │   ├── 1_Dashboard.py              # Page tableau de bord
+│   │   └── 2_Recommendations.py        # Page recommandations
 │   ├── components/                     # Composants réutilisables
 │   ├── utils/                          # Utilitaires
 │   ├── config.toml                     # Configuration Streamlit
@@ -121,26 +196,40 @@ cryptoViz/
     └── architecture.md                 # Architecture du projet
 ```
 
+-----
+
 ## 🆘 Dépannage
 
-### Problème de connexion à la base de données
-```bash
-# Vérifier que PostgreSQL est démarré
-docker-compose ps
+### Problème de connexion à la base de données (pour Streamlit/Dagster)
 
-# Vérifier les logs PostgreSQL
-docker-compose logs cryptoviz_db
-```
+1.  **Vérifiez l'état de PostgreSQL sur la VM :**
+    ```bash
+    # Sur la VM (accès SSH requis) :
+    sudo systemctl status postgresql@14-main.service # Doit être 'active (running)'
+    ```
+2.  **Vérifiez la connectivité réseau depuis votre machine locale via PGAdmin :**
+    Si la connexion PGAdmin échoue avec "Connection refused", le problème est sur la VM (pare-feu ou `pg_hba.conf`).
+3.  **Vérifiez les logs du conteneur Docker problématique (Streamlit ou Dagster) :**
+    ```bash
+    docker-compose logs -f streamlit_app
+    docker-compose logs -f dagster_ui
+    ```
+    Recherchez les messages d'erreur détaillés.
 
-### Redémarrer complètement
+### Redémarrer complètement les services Docker (avec nettoyage des volumes)
+
 ```bash
 docker-compose down -v
 docker-compose up --build -d
 ```
 
+-----
+
 ## 🎯 Fonctionnalités
 
-- **Collecte automatique** : Prix, métriques on-chain, sentiment
-- **Analyse technique** : RSI, MVRV Z-Score, moyennes mobiles
-- **Tableau de bord** : Visualisation interactive des données
-- **Recommandations** : Suggestions d'achat/vente basées sur les métriques
+  - **Collecte automatique** : Prix, métriques on-chain, sentiment
+  - **Analyse technique** : RSI, MVRV Z-Score, moyennes mobiles
+  - **Tableau de bord** : Visualisation interactive des données
+  - **Recommandations** : Suggestions d'achat/vente basées sur les métriques
+
+-----
