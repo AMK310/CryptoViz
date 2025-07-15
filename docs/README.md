@@ -64,9 +64,9 @@ cp .env.template .env
 # Utilisez l'utilisateur 'steven' pour les applications Dagster/Streamlit.
 # Les valeurs nécessaires vous seront fournies séparément.
 # Remplacez :
-ETL_USER_POSTGRESQL=steven
-ETL_PSWD_POSTGRESQL=le_mot_de_passe_de_steven_ici
-ETL_POSTGRESQL_DB_HOST=IP_PUBLIQUE_DE_VOTRE_VM # L'IP publique de la VM
+ETL_USER_POSTGRESQL=prénom
+ETL_PSWD_POSTGRESQL=le_mot_de_passe_de_prénom_ici
+ETL_POSTGRESQL_DB_HOST=IP_PUBLIQUE_DE_VOTRE_VM # L'IP publique de la VM (Via Slack)
 ```
 
 ### 2\. Lancement des Services Docker
@@ -107,7 +107,6 @@ docker-compose up --build -d
 docker-compose logs -f
 
 # Service spécifique
-docker-compose logs -f streamlit_app
 docker-compose logs -f dagster_ui
 ```
 
@@ -129,36 +128,27 @@ Lancez PGAdmin 4 et configurez une nouvelle connexion de serveur avec les param�
 
 -----
 
-### Redémarrer complètement les services Docker (avec nettoyage des volumes)
+## 🔧 Développement en local (Streamlit)
 
-Utile en cas de problèmes persistants ou pour un redémarrage propre.
-
-```bash
-docker-compose down -v
-docker-compose up --build -d
-```
-
------
-
-## 🔧 Développement local (Optionnel)
-
-Cette option est pour développer sans Docker Compose pour la base de données. Non recommandée si vous utilisez une BDD distante.
-
-### Option : Tout en local (y compris la BDD)
+### Commande :
 
 ```bash
-# Installer PostgreSQL localement
-# Puis modifier .env :
-# ETL_POSTGRESQL_DB_HOST=localhost
+# Aller dans le dossier de l’application
+cd app
 
-# Lancer Dagster
-cd platform_dagster
-pip install -r requirements.txt
-dagster dev -f definitions.py
+# Créer un environnement virtuel (à faire une seule fois)
+python -m venv .venv
 
-# Lancer Streamlit
-cd front_end_streamlit_app
+# Activer l’environnement virtuel
+# Sous Windows :
+.venv\Scripts\activate
+# Sous Mac/Linux :
+source .venv/bin/activate
+
+# Installer les dépendances Python
 pip install -r requirements.txt
+
+# Lancer l’application Streamlit
 streamlit run app.py
 ```
 
@@ -183,7 +173,7 @@ CryptoViz/
 │   ├── get_latest_metrics.py           # Script de récupération/traitement des métriques
 │   └── __init__.py
 ├── app/                                # Interface utilisateur Streamlit
-│   ├── app.py                          # Application principale Streamlit
+│   ├── app.py                          # Page de test Streamlit
 │   ├── pages/                          # Pages Streamlit (navigation)
 │   │   ├── 1_Contexte_Histoire_Bitcoin.py
 │   │   ├── 2_Explication_Stratégie.py
@@ -196,49 +186,20 @@ CryptoViz/
 │   │   └── 9_Feedback.py
 │   ├── utils/                          # Fonctions utilitaires (chargement, filtrage, etc.)
 │   │   └── data_loader.py
-│   ├── .streamlit/                     # Configurations spécifiques Streamlit (config.toml, etc.)
+│   ├── .streamlit/                     # Configurations spécifiques Streamlit
 │   │   └── config.toml
 │   ├── requirements.txt                # Dépendances Python Streamlit
-│   └── explication.md                  # Explications techniques et documentation utilisateur
+│   └── explication.md                  # Explications tdes prochaines étapes de développement
 └── docs/                               # Documentation
     ├── README.md                       # Documentation du projet
     └── architecture.md                 # Architecture du projet
 ```
 
------
-
-## 🆘 Dépannage
-
-### Problème de connexion à la base de données (pour Streamlit/Dagster)
-
-1.  **Vérifiez l'état de PostgreSQL sur la VM :**
-    ```bash
-    # Sur la VM (accès SSH requis) :
-    sudo systemctl status postgresql@14-main.service # Doit être 'active (running)'
-    ```
-2.  **Vérifiez la connectivité réseau depuis votre machine locale via PGAdmin :**
-    Si la connexion PGAdmin échoue avec "Connection refused", le problème est sur la VM (pare-feu ou `pg_hba.conf`).
-3.  **Vérifiez les logs du conteneur Docker problématique (Streamlit ou Dagster) :**
-    ```bash
-    docker-compose logs -f streamlit_app
-    docker-compose logs -f dagster_ui
-    ```
-    Recherchez les messages d'erreur détaillés.
-
-### Redémarrer complètement les services Docker (avec nettoyage des volumes)
-
-```bash
-docker-compose down -v
-docker-compose up --build -d
-```
-
------
-
 ## 🎯 Fonctionnalités
 
-  - **Collecte automatique** : Prix, métriques on-chain, sentiment
-  - **Analyse technique** : RSI, MVRV Z-Score, moyennes mobiles
+  - **Collecte automatique** : Prix BTC en $, métriques on-chain (uniques adresses actives), sentiment du marché (fear and greed)
+  - **Analyse technique** : MVRV Z-Score, Capitalisation Boursière, 
   - **Tableau de bord** : Visualisation interactive des données
-  - **Recommandations** : Suggestions d'achat/vente basées sur les métriques
+  - **Recommandations** : Suggestions d'achat/vente basées sur les métriques affichés
 
 -----
