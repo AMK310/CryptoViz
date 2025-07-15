@@ -167,30 +167,39 @@ streamlit run app.py
 ## 📁 Structure du projet
 
 ```
-cryptoViz/
-├── docker-compose.yml                  # Configuration Docker Compose
+CryptoViz/
+├── docker-compose.yml                  # Configuration Docker Compose (si utilisé)
 ├── .env.template                       # Modèle pour le fichier .env
 ├── .env                                # Fichier de variables d'environnement (non versionné)
 ├── platform_dagster/                   # Pipeline ETL avec Dagster
 │   ├── assets/                         # Assets Dagster (extraction/transformation)
-│   │   ├── assets_history.py           # Données historiques et métriques
-│   │   ├── assets_price.py             # Données de prix et marché
-│   │   └── assets_load.py              # Chargement des données
-│   ├── resources.py                    # Ressources externes (APIs)
-│   ├── definitions.py                  # Définitions Dagster
+│   │   ├── assets_history.py
+│   │   ├── assets_price.py
+│   │   └── assets_load.py
+│   ├── resources.py                    # Ressources externes (APIs, connexions)
+│   ├── definitions.py                  # Définitions Dagster (jobs, assets, schedules)
 │   ├── workspace.yaml                  # Configuration workspace Dagster
 │   ├── requirements.txt                # Dépendances Python Dagster
-│   └── Dockerfile.dagster              # Image Docker Dagster
-├── front_end_streamlit_app/            # Interface utilisateur Streamlit
-│   ├── app.py                          # Application principale
-│   ├── pages/                          # Pages supplémentaires
-│   │   ├── 1_Dashboard.py              # Page tableau de bord
-│   │   └── 2_Recommendations.py        # Page recommandations
-│   ├── components/                     # Composants réutilisables
-│   ├── utils/                          # Utilitaires
-│   ├── config.toml                     # Configuration Streamlit
+│   ├── get_latest_metrics.py           # Script de récupération/traitement des métriques
+│   └── __init__.py
+├── app/                                # Interface utilisateur Streamlit
+│   ├── app.py                          # Application principale Streamlit
+│   ├── pages/                          # Pages Streamlit (navigation)
+│   │   ├── 1_Contexte_Histoire_Bitcoin.py
+│   │   ├── 2_Explication_Stratégie.py
+│   │   ├── 3_Indicateurs_Macroeconomiques.py
+│   │   ├── 4_Indicateurs_Techniques.py
+│   │   ├── 5_Indicateurs_On_Chain.py
+│   │   ├── 6_Sentiment_Marche.py
+│   │   ├── 7_Portefeuille.py
+│   │   ├── 8_Recommendations.py
+│   │   └── 9_Feedback.py
+│   ├── utils/                          # Fonctions utilitaires (chargement, filtrage, etc.)
+│   │   └── data_loader.py
+│   ├── .streamlit/                     # Configurations spécifiques Streamlit (config.toml, etc.)
+│   │   └── config.toml
 │   ├── requirements.txt                # Dépendances Python Streamlit
-│   └── Dockerfile.streamlit            # Image Docker Streamlit
+│   └── explication.md                  # Explications techniques et documentation utilisateur
 └── docs/                               # Documentation
     ├── README.md                       # Documentation du projet
     └── architecture.md                 # Architecture du projet
