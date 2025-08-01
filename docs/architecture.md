@@ -1,16 +1,8 @@
------
-
-Compris \! C'est une distinction cruciale. J'ai remanié la section `🔧 Services Conteneurisés (Docker Compose)` pour clairement séparer la base de données de l'ensemble conteneurisé.
-
-Voici la version mise à jour, avec la distinction explicitement faite :
-
------
-
 # Architecture CryptoViz
 
-🏗️ Vue d'ensemble
+## 🏗️ Vue d'ensemble
 
-CryptoViz est une plateforme d'analyse de Bitcoin basée sur une architecture microservices conteneurisée avec Docker Compose, se connectant à une base de données PostgreSQL externe sur une VM.
+CryptoViz est une plateforme d'analyse Bitcoin avec prédictions ML basée sur une architecture microservices conteneurisée. Elle intègre un pipeline ETL (Dagster), un backend de prédictions ML (Flask), une interface utilisateur (Streamlit), et se connecte à une base de données PostgreSQL externe sur VM.
 
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌────────────────────┐
@@ -22,117 +14,227 @@ CryptoViz est une plateforme d'analyse de Bitcoin basée sur une architecture mi
 └─────────────────┘    └─────────────────┘    └────────────────────┘
                                 │                       ▲
                                 ▼                       │
+┌─────────────────────────────────────────────────────────────────────┐
+│                    Application CryptoViz                           │
+│                    (Conteneur Docker Unifié)                       │
+│  ┌─────────────────┐              ┌─────────────────┐              │
+│  │   Streamlit UI  │◀────────────▶│  Backend Flask  │              │
+│  │                 │   API Call   │                 │              │
+│  │ • Dashboard     │              │ • API ML        │◀─────────────┤
+│  │ • 9 Pages       │              │ • Prédictions   │   Modèle     │
+│  │ • Recommandations│             │ • LSTM Service  │   LSTM       │
+│  └─────────────────┘              └─────────────────┘   (.h5)      │
+└─────────────────────────────────────────────────────────────────────┘
+                                │                       ▲
+                                ▼                       │
                        ┌─────────────────┐    ┌─────────────────┐
-                       │   Streamlit UI  │    │   Dagster UI    │
-                       │ (Conteneur Docker)│◀───│ (Conteneur Docker)│
-                       │                 │    │                 │
-                       │ • Dashboard     │    │ • Monitoring    │
-                       │ • Visualisation │    │ • Orchestration │
-                       │ • Recommandations│   │ • Assets        │
+                       │   Dagster UI    │    │  Développeurs   │
+                       │ (Conteneur Docker)│◀───│                 │
+                       │                 │    │ • Configuration │
+                       │ • Monitoring    │    │ • Maintenance   │
+                       │ • Orchestration │    │ • Déploiement   │
+                       │ • Assets        │    │                 │
                        └─────────────────┘    └─────────────────┘
 ```
 
------
+---
 
-🔧 Composants de l'Architecture
+## 🔧 Composants de l'Architecture
 
-L'architecture CryptoViz est composée de deux parties principales : une base de données **non conteneurisée** sur une VM externe, et un ensemble de services **conteneurisés** gérés par Docker qui s'y connectent.
+L'architecture CryptoViz combine une base de données **non conteneurisée** sur VM externe avec des services **conteneurisés** gérés par Docker Compose.
 
 ### Base de Données (`cryptoviz_db`)
 
-  - **Technologie** : **PostgreSQL 14**
-  - **Déploiement** : **Non conteneurisée**, installée directement sur une Machine Virtuelle (VM) externe.
-  - **Rôle** : Stockage persistant de toutes les données transformées.
-  - **Port** : `5432`
-  - **Réseau** : Accessible via l'**adresse IP publique de la VM**. Les conteneurs Docker (Dagster et Streamlit) s'y connectent en utilisant cette IP.
+- **Technologie** : **PostgreSQL 14**
+- **Déploiement** : **Non conteneurisée**, installée sur Machine Virtuelle (VM) externe
+- **Rôle** : Stockage persistant de toutes les données transformées
+- **Port** : `5432`
+- **Réseau** : Accessible via l'**adresse IP publique de la VM**
+- **Utilisateurs** : `steven`, `alexandre`, `amine` (préconfigurés)
 
------
+### Services Conteneurisés
 
-### Services Conteneurisés (Docker Compose)
+#### Application CryptoViz (`cryptoviz_app`)
 
-Ces services s'exécutent dans des conteneurs Docker et sont gérés collectivement.
+**Service unifié** combinant interface utilisateur et backend ML :
+
+- **Technologies** : Streamlit + Flask + TensorFlow
+- **Ports** : 
+  - `8501` (Streamlit UI)
+  - `5000` (Flask API)
+- **Architecture interne** :
+  - **Frontend Streamlit** : Interface utilisateur avec 9 pages spécialisées
+  - **Backend Flask** : API REST pour les prédictions ML
+  - **Service LSTM** : Traitement des prédictions de prix Bitcoin
 
 #### Pipeline ETL (`dagster_ui` + `dagster_daemon`)
 
-  * **Technologie** : Dagster
-  * **Rôle** : Orchestration des pipelines.
-  * **Port** : `3000` (UI)
-  * **Fonctions** :
-      * Extraction depuis APIs externes.
-      * Transformation des données.
-      * Chargement vers PostgreSQL (sur la VM).
-      * Suivi et planification des runs.
+- **Technologie** : Dagster
+- **Rôle** : Orchestration des pipelines de données
+- **Port** : `3000` (UI)
+- **Fonctions** :
+  - Extraction depuis APIs externes
+  - Transformation des données
+  - Chargement vers PostgreSQL (VM)
+  - Planification et monitoring
 
-#### Interface Utilisateur (`streamlit_app`)
+---
 
-  * **Technologie** : Streamlit.
-  * **Rôle** : Tableau de bord interactif pour visualiser les données.
-  * **Port** : `8501`
-  * **Fonctions** :
-      * Connexion à la base de données PostgreSQL
-      * Visualisation des métriques.
-      * Analyse technique.
-      * Recommandations.
+## 📊 Flux de Données
 
------
+### Phase 1 : Extraction (APIs → Dagster)
 
-📊 Flux de Données
+**Sources de données :**
+- `json_mvrv` : MVRV Z-Score depuis `bitcoin-data.com`
+- `json_unique_address` : Adresses actives depuis `Blockchain.info`
+- `json_fear_and_greed` : Sentiment depuis `Alternative.me`
+- `json_price_history` : Prix historiques depuis `CoinGecko`
 
-Les données transitent en plusieurs phases, de la collecte à la consommation.
+### Phase 2 : Transformation (Dagster)
 
-**Phase 1 : Extraction**
+**Assets de transformation :**
+- `dataframe_mvrv` : Nettoyage de l'indicateur MVRV
+- `dataframe_unique_address` : Nettoyage adresses actives Bitcoin
+- `dataframe_fear_and_greed` : Nettoyage sentiment de marché
+- `dataframe_price_history` : Nettoyage prix Bitcoin
+- `dataframe_history_indicator` : Jointures et agrégations
 
-  * `json_mvrv` : MVRV Z-Score depuis `bitcoin-data.com`.
-  * `json_unique_address` : Adresses actives depuis `Blockchain.info`.
-  * `json_fear_and_greed` : Sentiment depuis `Alternative.me`.
-  * `json_price_history` : Prix depuis `CoinGecko`.
+### Phase 3 : Chargement (Dagster → PostgreSQL VM)
 
-**Phase 2 : Transformation**
+**Tables créées :**
+- `market_data` : Données de marché Bitcoin
+- `history_metrics` : Métriques historiques consolidées
 
-  * `dataframe_mvrv` : Nettoyage de l'indicateur MVRV.
-  * `dataframe_unique_address` : Nettoyage adresses actives uniques du BTC.
-  * `dataframe_fear_and_greed` : Nettoyage des données fear and greed (sentiment de marché).
-  * `dataframe_price_history` : Nettoyage prix du BTC.
-  * `dataframe_history_indicator` : Jointures et agrégations.
+### Phase 4 : Consommation (PostgreSQL → Streamlit)
 
-**Phase 3 : Chargement**
+**Interface utilisateur :**
+- Connexion directe à PostgreSQL (VM)
+- 9 pages spécialisées d'analyse
+- Visualisations interactives avec Plotly
 
-Les données transformées sont chargées dans la base de données PostgreSQL sur la VM externe.
+### Phase 5 : Prédictions ML (Streamlit ↔ Flask ↔ LSTM)
 
-  * `market_data` : Table des données de marché lié à BTC.
-  * `history_metrics` : Table des métriques historiques.
+**Flux de prédiction :**
+1. **Déclenchement** : Utilisateur clique "🔮 Générer Prédiction"
+2. **Appel API** : Streamlit → Flask (`POST /predict`)
+3. **Chargement données** : Flask → PostgreSQL (VM)
+4. **Prédiction** : Flask → Modèle LSTM → Résultat
+5. **Recommandation** : Génération recommandation DCA
+6. **Affichage** : Flask → Streamlit → Interface utilisateur
 
-**Phase 4 : Consommation**
+---
 
-L'application Streamlit interroge directement la base de données PostgreSQL (sur la VM) pour la visualisation des données et la génération de recommandations.
+## 🤖 Architecture ML
 
------
+### Modèle LSTM
 
-🔄 Orchestration et Dépendances
+- **Fichier** : `app/models/model.h5`
+- **Type** : Réseau LSTM pour séries temporelles
+- **Objectif** : Prédiction prix Bitcoin à M+30
+- **Format** : TensorFlow/Keras (.h5)
 
-Les services Docker sont orchestrés pour assurer le bon fonctionnement de la plateforme.
+### Backend Flask
 
-  * **Dépendances Logiques** :
+**Structure :**
+```
+app/backend/
+├── api.py                      # API REST principale
+└── services/
+    └── prediction_service.py   # Service de prédiction LSTM
+```
 
-      * Le conteneur `dagster_ui` nécessite que le `dagster_daemon` soit démarré.
-      * Les conteneurs `dagster_ui`, `dagster_daemon` et `streamlit_app` **requièrent que la base de données PostgreSQL sur la VM soit démarrée et accessible**.
+**Endpoints :**
+- `POST /predict` : Générer prédiction M+30
+- `GET /health` : Vérification santé service
+- `GET /model/status` : Statut modèle ML
+- `POST /model/reload` : Recharger modèle
 
-  * **Bilans de santé (monitoring)** :
+### Service de Prédiction
 
-      * **PostgreSQL (VM)** : `pg_isready` est utilisé pour vérifier la disponibilité de la base de données sur la VM.
-      * **Dagster UI** : Un point de terminaison GraphQL est vérifié toutes les 15 secondes.
-      * **Streamlit** : Dépend d'une connexion réussie à la base de données PostgreSQL.
+**Pipeline interne :**
+1. **Chargement modèle** : Lecture `model.h5` avec TensorFlow
+2. **Préparation features** : Extraction et normalisation données historiques
+3. **Prédiction** : Inférence LSTM
+4. **Post-traitement** : Dénormalisation et calculs dérivés
+5. **Recommandation DCA** : Génération suggestions d'ajustement
 
------
+---
 
-🔒 Sécurité
+## 🔄 Orchestration et Dépendances
 
-La sécurité est prise en compte à plusieurs niveaux :
+### Dépendances Logiques
 
-  * **Fichier `.env`** : Contient les variables sensibles et n'est pas versionné. Un modèle (`.env.template`) est fourni.
-  * **Variables sensibles** : Gérées via des variables d'environnement.
-  * **Connexion à la VM** : L'accès à PostgreSQL sur la VM est restreint par le fichier `pg_hba.conf`, autorisant uniquement les IP spécifiques et les utilisateurs configurés.
-  * **Réseau Docker** : Les conteneurs communiquent entre eux via un réseau Docker interne.
-  * **Ports exposés** : Seuls les ports essentiels pour l'accès aux interfaces (3000 pour Dagster UI, 8501 pour Streamlit) sont exposés sur la machine hôte.
+1. **PostgreSQL (VM)** : Doit être accessible avant tous les services
+2. **Dagster UI** : Indépendant, peut démarrer sans autres services
+3. **Dagster Daemon** : Dépend de Dagster UI
+4. **CryptoViz App** : Indépendant de Dagster, dépend de PostgreSQL
 
-Cette architecture garantit une séparation claire des responsabilités, une facilité de maintenance et une évolutivité future grâce à l'externalisation de la base de données.
+### Health Checks
+
+- **PostgreSQL (VM)** : `pg_isready` via réseau
+- **Dagster UI** : Point GraphQL vérifié toutes les 15s
+- **CryptoViz App** : Double vérification Streamlit + Flask
+  - Streamlit : `http://localhost:8501/_stcore/health`
+  - Flask : `http://localhost:5000/health`
+
+### Volumes Persistants
+
+- `db_data` : Données PostgreSQL (non utilisé, VM externe)
+- `dagster_home_data` : Configuration et historique Dagster
+- `ml_models` : Stockage persistant modèles ML
+
+---
+
+## 🔒 Sécurité et Configuration
+
+### Gestion des Secrets
+
+- **Fichier `.env`** : Variables sensibles (non versionné)
+- **Template `.env.template`** : Modèle de configuration
+- **Variables d'environnement** : Isolation des credentials
+
+### Réseau et Accès
+
+- **VM PostgreSQL** : Accès restreint par `pg_hba.conf`
+- **Conteneurs Docker** : Réseau interne isolé
+- **Ports exposés** :
+  - `3000` : Dagster UI
+  - `8501` : Streamlit
+  - `5000` : Flask API (optionnel, debug)
+
+### Configuration ML
+
+- **Modèle** : Stockage sécurisé dans volume persistant
+- **API** : Authentification par variables d'environnement
+- **TensorFlow** : Isolation dans conteneur
+
+---
+
+## 🚀 Déploiement et Scalabilité
+
+### Architecture Modulaire
+
+- **Services découplés** : Chaque composant peut évoluer indépendamment
+- **API REST** : Interface standardisée entre services
+- **Conteneurisation** : Déploiement uniforme multi-environnements
+
+### Évolutivité Horizontale
+
+- **Base de données** : VM externe permet scale-up indépendant
+- **Services métier** : Réplication possible via Docker Compose
+- **API ML** : Service stateless, facilement réplicable
+
+### Monitoring et Observabilité
+
+- **Logs centralisés** : `docker-compose logs`
+- **Health checks** : Surveillance continue des services
+- **Métriques** : Dagster UI pour monitoring pipeline ETL
+
+---
+
+Cette architecture garantit :
+- ✅ **Séparation des responsabilités** claire
+- ✅ **Facilité de maintenance** avec services découplés  
+- ✅ **Évolutivité** grâce à l'architecture microservices
+- ✅ **Fiabilité** avec health checks et gestion d'erreurs
+- ✅ **Innovation** avec intégration ML transparente

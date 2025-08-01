@@ -4,3 +4,9 @@ numpy
 psycopg2-binary
 sqlalchemy
 plotly
+dotvenv
+# Backend Flask pour prédictions ML
+flask
+flask-cors
+tensorflow
+requests

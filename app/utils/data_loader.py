@@ -89,6 +89,7 @@ def filter_by_date(data, date_col='Date'):
         key=key_range,
         format="DD/MM/YYYY"
     )
+    
     # Mettre à jour la session_state si l'utilisateur change la date
     if date_range != st.session_state[key_range]:
         st.session_state[key_range] = date_range

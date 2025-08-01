@@ -3,13 +3,15 @@
 </p>
 
 <p align="center">
-  <b>Plateforme complète d'analyse Bitcoin</b> — collecte de données, traitement automatisé (ETL avec Dagster), et interface utilisateur moderne avec Streamlit. Hébergement PostgreSQL externalisé via une VM pour une persistance robuste.
+  <b>Plateforme complète d'analyse Bitcoin avec prédictions ML</b> — collecte de données, traitement automatisé (ETL avec Dagster), prédictions LSTM via Flask API, et interface utilisateur moderne avec Streamlit. Hébergement PostgreSQL externalisé via une VM pour une persistance robuste.
 </p>
 
 <p align="center">
   <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3.10-blue?logo=python"></a>
   <a href="https://dagster.io/"><img alt="Dagster" src="https://img.shields.io/badge/ETL-Dagster-3BAFDA?logo=dagster"></a>
   <a href="https://streamlit.io/"><img alt="Streamlit" src="https://img.shields.io/badge/Frontend-Streamlit-FF4B4B?logo=streamlit"></a>
+  <a href="https://flask.palletsprojects.com/"><img alt="Flask" src="https://img.shields.io/badge/API-Flask-000000?logo=flask"></a>
+  <a href="https://www.tensorflow.org/"><img alt="TensorFlow" src="https://img.shields.io/badge/ML-TensorFlow-FF6F00?logo=tensorflow"></a>
   <a href="https://www.postgresql.org/"><img alt="PostgreSQL" src="https://img.shields.io/badge/DB-PostgreSQL-336791?logo=postgresql"></a>
   <a href="https://www.docker.com/"><img alt="Docker" src="https://img.shields.io/badge/Stack-Docker-2496ED?logo=docker"></a>
 </p>
@@ -18,7 +20,7 @@
 
 # CryptoViz - Plateforme d'Analyse Bitcoin
 
-Ce dépôt contient une plateforme complète d'analyse des données Bitcoin, comprenant un pipeline ETL avec Dagster et une interface utilisateur Streamlit. La base de données PostgreSQL est hébergée sur une machine virtuelle (VM) externe pour une meilleure scalabilité et persistance des données. **La configuration initiale de cette VM a déjà été effectuée par Steven.**
+Ce dépôt contient une plateforme complète d'analyse des données Bitcoin avec prédictions ML, comprenant un pipeline ETL avec Dagster, un backend Flask pour les prédictions LSTM, et une interface utilisateur Streamlit. La base de données PostgreSQL est hébergée sur une machine virtuelle (VM) externe pour une meilleure scalabilité et persistance des données. **La configuration initiale de cette VM a déjà été effectuée par Steven.**
 
 -----
 
@@ -28,11 +30,12 @@ Ce dépôt contient une plateforme complète d'analyse des données Bitcoin, com
 2.  [Configuration de la VM PostgreSQL](https://www.google.com/search?q=%23-configuration-de-la-vm-postgresql)
 3.  [Démarrage en 3 étapes](https://www.google.com/search?q=%23-d%C3%A9marrage-en-3-%C3%A9tapes)
 4.  [Initialisation des données](https://www.google.com/search?q=%23-initialisation-des-donn%C3%A9es)
-5.  [Commandes utiles](https://www.google.com/search?q=%23%EF%B8%8F-commandes-utiles)
-6.  [Développement local](https://www.google.com/search?q=%23-d%C3%A9veloppement-local-optionnel)
-7.  [Structure du projet](https://www.google.com/search?q=%23-structure-du-projet)
-8.  [Dépannage](https://www.google.com/search?q=%23-d%C3%A9pannage)
-9.  [Fonctionnalités](https://www.google.com/search?q=%23-fonctionnalit%C3%A9s)
+5.  [Configuration ML et Prédictions](https://www.google.com/search?q=%23-configuration-ml-et-pr%C3%A9dictions)
+6.  [Commandes utiles](https://www.google.com/search?q=%23%EF%B8%8F-commandes-utiles)
+7.  [Développement local](https://www.google.com/search?q=%23-d%C3%A9veloppement-local-optionnel)
+8.  [Structure du projet](https://www.google.com/search?q=%23-structure-du-projet)
+9.  [Dépannage](https://www.google.com/search?q=%23-d%C3%A9pannage)
+10. [Fonctionnalités](https://www.google.com/search?q=%23-fonctionnalit%C3%A9s)
 
 -----
 
@@ -82,6 +85,7 @@ docker-compose up --build -d
 
   - **Streamlit** : [http://localhost:8501](https://www.google.com/search?q=http://localhost:8501)
   - **Dagster** : [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000)
+  - **Backend Flask (API ML)** : [http://localhost:5000](https://www.google.com/search?q=http://localhost:5000) *(intégré automatiquement)*
 
 -----
 
@@ -98,6 +102,53 @@ docker-compose up --build -d
 
 -----
 
+## 🤖 Configuration ML et Prédictions
+
+### Ajout de votre modèle LSTM
+
+Pour activer les prédictions de prix Bitcoin à M+30, placez votre modèle LSTM dans le répertoire approprié :
+
+```bash
+# Placez votre fichier model.h5 dans le répertoire models
+cp /chemin/vers/votre/model.h5 app/models/model.h5
+```
+
+### Adaptation du service de prédiction
+
+Le service de prédiction doit être adapté à votre modèle spécifique. Modifiez `app/backend/services/prediction_service.py` :
+
+- **Features utilisées** : Ligne ~50, adaptez `feature_columns` selon vos données
+- **Séquence d'entrée** : Ligne ~44, ajustez `sequence_length` selon votre modèle  
+- **Normalisation** : Ligne ~58, remplacez par votre scaler de normalisation
+- **Post-processing** : Ligne ~95, adaptez la dénormalisation du résultat
+
+### Utilisation des prédictions
+
+1. Accédez à la page **"Recommandations CryptoBot"** (page 8) dans Streamlit
+2. Cliquez sur le bouton **"🔮 Générer Prédiction"**
+3. Consultez les résultats :
+   - Prix actuel vs prix prédit à M+30
+   - Variation prédite en pourcentage
+   - Recommandation DCA personnalisée
+
+### API de prédiction
+
+Le backend Flask expose une API REST accessible à :
+- `POST /predict` : Générer une prédiction
+- `GET /health` : Vérification de santé
+- `GET /model/status` : Statut du modèle
+
+**Exemple d'appel API :**
+```bash
+curl -X POST http://localhost:5000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"use_latest_data": true}'
+```
+
+📖 **Documentation complète** : Consultez `app/SETUP_ML.md` pour les instructions détaillées d'installation et d'adaptation.
+
+-----
+
 ## 🛠️ Commandes utiles
 
 ### Voir les logs
@@ -107,7 +158,7 @@ docker-compose up --build -d
 docker-compose logs -f
 
 # Service spécifique
-docker-compose logs -f streamlit_app
+docker-compose logs -f cryptoviz_app  # Streamlit + Flask intégré
 docker-compose logs -f dagster_ui
 ```
 
@@ -156,9 +207,13 @@ cd platform_dagster
 pip install -r requirements.txt
 dagster dev -f definitions.py
 
-# Lancer Streamlit
-cd front_end_streamlit_app
+# Lancer le backend Flask (dans un terminal)
+cd app
 pip install -r requirements.txt
+python start_backend.py
+
+# Lancer Streamlit (dans un autre terminal)
+cd app
 streamlit run app.py
 ```
 
@@ -181,16 +236,31 @@ cryptoViz/
 │   ├── workspace.yaml                  # Configuration workspace Dagster
 │   ├── requirements.txt                # Dépendances Python Dagster
 │   └── Dockerfile.dagster              # Image Docker Dagster
-├── front_end_streamlit_app/            # Interface utilisateur Streamlit
-│   ├── app.py                          # Application principale
-│   ├── pages/                          # Pages supplémentaires
-│   │   ├── 1_Dashboard.py              # Page tableau de bord
-│   │   └── 2_Recommendations.py        # Page recommandations
-│   ├── components/                     # Composants réutilisables
-│   ├── utils/                          # Utilitaires
-│   ├── config.toml                     # Configuration Streamlit
-│   ├── requirements.txt                # Dépendances Python Streamlit
-│   └── Dockerfile.streamlit            # Image Docker Streamlit
+├── app/                                # Application Streamlit + Backend Flask
+│   ├── app.py                          # Application Streamlit principale
+│   ├── start_backend.py                # Script de démarrage Flask
+│   ├── Dockerfile                      # Image Docker unifiée (Streamlit + Flask)
+│   ├── requirements.txt                # Dépendances Python (Streamlit + Flask + TensorFlow)
+│   ├── models/                         # 🤖 Modèles ML
+│   │   ├── README.md                   # Documentation des modèles
+│   │   └── model.h5                    # Modèle LSTM (à ajouter)
+│   ├── backend/                        # 🔧 Backend Flask pour prédictions ML
+│   │   ├── api.py                      # API Flask principale
+│   │   └── services/
+│   │       └── prediction_service.py   # Service de prédiction LSTM
+│   ├── pages/                          # Pages Streamlit
+│   │   ├── 1_Contexte_Histoire_Bitcoin.py
+│   │   ├── 2_Explication_Stratégie.py
+│   │   ├── 3_Indicateurs_Macroeconomiques.py
+│   │   ├── 4_Indicateurs_Techniques.py
+│   │   ├── 5_Indicateurs_On_Chain.py
+│   │   ├── 6_Sentiment_Marche.py
+│   │   ├── 7_Portefeuille.py
+│   │   ├── 8_Recommendations.py        # 🔮 Page avec prédictions ML
+│   │   └── 9_Feedback.py
+│   ├── utils/                          # Utilitaires Streamlit
+│   ├── .streamlit/                     # Configuration Streamlit
+│   └── SETUP_ML.md                     # 📖 Guide configuration ML
 └── docs/                               # Documentation
     ├── README.md                       # Documentation du projet
     └── architecture.md                 # Architecture du projet
@@ -223,13 +293,52 @@ docker-compose down -v
 docker-compose up --build -d
 ```
 
+### Problèmes liés aux prédictions ML
+
+**Modèle non trouvé :**
+```
+Erreur: Modèle non trouvé : app/models/model.h5
+```
+**Solution :** Placez votre fichier `model.h5` dans `app/models/`
+
+**Backend Flask inaccessible :**
+```
+Impossible de se connecter à l'API de prédiction
+```
+**Solutions :**
+1. Vérifiez les logs : `docker-compose logs -f cryptoviz_app`
+2. Testez l'API : `curl http://localhost:5000/health`
+3. Redémarrez le service : `docker-compose restart cryptoviz_app`
+
+**TensorFlow non disponible :**
+```
+TensorFlow non disponible. Le service de prédiction ne fonctionnera pas.
+```
+**Solution :** Vérifiez l'installation dans le conteneur ou installez localement :
+```bash
+pip install tensorflow
+```
+
 -----
 
 ## 🎯 Fonctionnalités
 
-  - **Collecte automatique** : Prix, métriques on-chain, sentiment
+### 📊 Analyse de données
+  - **Collecte automatique** : Prix, métriques on-chain, sentiment via APIs
   - **Analyse technique** : RSI, MVRV Z-Score, moyennes mobiles
-  - **Tableau de bord** : Visualisation interactive des données
-  - **Recommandations** : Suggestions d'achat/vente basées sur les métriques
+  - **Tableau de bord interactif** : Visualisation temps réel des données Bitcoin
+  - **Interface moderne** : 9 pages spécialisées avec navigation intuitive
+
+### 🤖 Prédictions ML
+  - **Modèle LSTM** : Prédiction prix Bitcoin à M+30
+  - **API REST Flask** : Service de prédiction intégré
+  - **Recommandations DCA** : Suggestions d'ajustement des achats périodiques
+  - **Interface utilisateur** : Bouton de prédiction dans la page Recommandations
+
+### 🔧 Infrastructure
+  - **Pipeline ETL automatisé** : Dagster pour l'orchestration des données
+  - **Base PostgreSQL externalisée** : Stockage robuste sur VM
+  - **Architecture microservices** : Services conteneurisés avec Docker
+  - **Configuration flexible** : Variables d'environnement et volumes persistants
 
 -----

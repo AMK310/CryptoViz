@@ -69,8 +69,46 @@ services:
       dagster_ui:
         condition: service_healthy # Le daemon dépend du UI pour l'instance Dagster
 
+  # Service de l'application Streamlit avec backend Flask
+  cryptoviz_app:
+    # Construire l'image localement
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    # Nom du conteneur
+    container_name: cryptoviz_app
+    # Variables d'environnement pour la connexion à la base de données
+    environment:
+      ETL_USER_POSTGRESQL: ${ETL_USER_POSTGRESQL}
+      ETL_PSWD_POSTGRESQL: ${ETL_PSWD_POSTGRESQL}
+      ETL_POSTGRESQL_DB_NAME: ${ETL_POSTGRESQL_DB_NAME}
+      ETL_POSTGRESQL_DB_HOST: ${ETL_POSTGRESQL_DB_HOST}
+      ETL_POSTGRESQL_DB_PORT: 5432
+      FLASK_PORT: 5000
+      FLASK_HOST: 0.0.0.0
+      FLASK_DEBUG: "false"
+    # Mappage des ports
+    ports:
+      - "8501:8501"  # Streamlit
+      - "5000:5000"  # Backend Flask (optionnel, pour debug)
+    # Healthcheck pour vérifier que les services sont actifs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8501/_stcore/health && curl -f http://localhost:5000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    # Volume pour persister les modèles ML
+    volumes:
+      - ml_models:/app/models
+    # Dépendances : optionnel, peut fonctionner sans Dagster
+    # depends_on:
+    #   dagster_ui:
+    #     condition: service_healthy
+
 # Définition des volumes nommés.
 # 'db_data' est utilisé par le service cryptoviz_db pour persister ses données sur l'hôte.
 volumes:
   db_data:
   dagster_home_data:
+  ml_models:  # Volume pour les modèles ML
