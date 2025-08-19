@@ -1,210 +1,342 @@
-# 🚀 CryptoViz - Plateforme Complète d'Analyse Bitcoin
+# 🚀 CryptoViz - Plateforme d'Analyse Bitcoin
 
-Une plateforme avancée d'analyse Bitcoin intégrant ETL automatisé, machine learning, et interface utilisateur interactive pour la prise de décision d'investissement éclairée.
+**CryptoViz** est une plateforme complète d'analyse Bitcoin intégrant ETL automatisé, machine learning, et interface utilisateur interactive pour la prise de décision d'investissement éclairée.
 
 ## 📋 Table des Matières
 
 1. [🎯 Vue d'ensemble](#-vue-densemble)
-2. [✨ Fonctionnalités](#-fonctionnalités)
-3. [🏗️ Architecture](#️-architecture)
+2. [✨ Fonctionnalités Principales](#-fonctionnalités-principales)
+3. [🏗️ Architecture](#-architecture)
 4. [📋 Prérequis](#-prérequis)
-5. [🚀 Installation et Démarrage](#-installation-et-démarrage)
-6. [📊 Initialisation des Données](#-initialisation-des-données)
-7. [🌐 Accès aux Services](#-accès-aux-services)
-8. [📱 Guide d'utilisation](#-guide-dutilisation)
-9. [🛠️ Commandes Utiles](#️-commandes-utiles)
-10. [🔧 Développement](#-développement)
-11. [📁 Structure du Projet](#-structure-du-projet)
-12. [🆘 Dépannage](#-dépannage)
+5. [🚀 Installation Rapide](#-installation-rapide)
+6. [📊 Utilisation](#-utilisation)
+7. [🔧 Développement](#-développement)
+8. [🧪 Tests](#-tests)
+9. [📁 Structure du Projet](#-structure-du-projet)
+10. [🆘 Support](#-support)
+
+---
 
 ## 🎯 Vue d'ensemble
 
-CryptoViz est une solution complète d'analyse Bitcoin qui combine :
+CryptoViz combine plusieurs technologies modernes pour créer une solution d'analyse Bitcoin complète :
 
-- **📈 Pipeline ETL automatisé** avec Dagster pour la collecte de données multi-sources
-- **🤖 Prédictions ML** avec modèles LSTM pour les prévisions de prix (J+1, J+7, J+30)
+- **📈 Pipeline ETL automatisé** avec Dagster pour la collecte multi-sources
+- **🤖 IA et Prédictions** avec modèles LSTM pour les prévisions de prix
 - **📊 Dashboard interactif** Streamlit avec 9 pages d'analyse spécialisées
 - **🔗 API REST** Flask pour les prédictions et recommandations ML
 - **🗄️ Base de données PostgreSQL** pour la persistance des données
-- **🛠️ Interface d'administration** pgAdmin4 pour la gestion de base
+- **🛠️ Interface d'administration** pgAdmin4 pour la gestion
 
-## ✨ Fonctionnalités
+### 🎯 Objectifs
+- **Démocratiser l'analyse Bitcoin** avec des outils accessibles
+- **Fournir des prédictions fiables** basées sur des données réelles
+- **Éduquer sur la stratégie DCA** (Dollar Cost Averaging)
+- **Centraliser les métriques** techniques, on-chain et sentiment
 
-### 📊 **Données et Indicateurs**
-- **Prix en temps réel** : Bitcoin et métriques de marché
+---
+
+## ✨ Fonctionnalités Principales
+
+### 📊 **Analyse de Données Avancée**
+- **Prix en temps réel** : Bitcoin avec historique complet
 - **Indicateurs techniques** : RSI14, MM200, MVRV Z-Score, NVT, Puell Multiple
 - **Sentiment de marché** : Fear & Greed Index, Social Index
 - **Métriques on-chain** : Adresses actives, transactions, hash rate
 - **Données macroéconomiques** : Corrélations avec marchés traditionnels
 
 ### 🤖 **Intelligence Artificielle**
-- **Prédictions multi-horizons** : Prix J+1, J+7, J+30
-- **Modèle LSTM** : Deep learning pour l'analyse temporelle
-- **Recommandations DCA** : Suggestions d'achat basées sur les indicateurs
-- **API REST** : Intégration facile des prédictions ML
+- **Prédictions multi-horizons** : Prix à J+1, J+7, J+30
+- **Modèle LSTM avancé** : Deep learning pour analyse temporelle
+- **Recommandations DCA** : Acheter, attendre, ou réduire selon indicateurs
+- **Confiance du modèle** : Score de fiabilité des prédictions
+- **API REST** : Intégration facile des prédictions
 
-### 📱 **Interface Utilisateur**
-- **9 pages spécialisées** : Analyse complète du marché Bitcoin
-- **Visualisations interactives** : Graphiques Plotly avec zones colorées
-- **Tables téléchargeables** : Export des données pour analyse
-- **Guide stratégique DCA** : Formation complète à l'investissement systématique
-- **Simulateur d'investissement** : Calculs de performance et coûts
+### 📱 **Interface Utilisateur Complète**
 
-### 🔄 **Automatisation**
+#### 🏠 **Pages Spécialisées (9 au total)**
+1. **📚 Contexte & Histoire Bitcoin** : Formation et contexte historique
+2. **💰 Stratégie DCA** : Guide complet avec simulateur d'investissement
+3. **🌍 Indicateurs Macroéconomiques** : Corrélations avec économie mondiale
+4. **📊 Indicateurs Techniques** : RSI, MM200, MVRV avec rainbow charts
+5. **⛓️ Indicateurs On-Chain** : Métriques blockchain natives
+6. **😨 Sentiment Marché** : Fear & Greed Index, analyse émotionnelle
+7. **💼 Portefeuille** : Suivi et simulation d'investissements DCA
+8. **🤖 Recommandations** : Prédictions ML et conseils automatisés
+9. **📝 Feedback** : Retours utilisateurs et suggestions
+
+#### 🎨 **Visualisations Interactives**
+- **Rainbow Charts** : Zones colorées pour interpréter les indicateurs
+- **Graphiques Plotly** : Zoom, hover, export en haute qualité
+- **Tables téléchargeables** : Export CSV pour analyses externes
+- **Responsive design** : Compatible mobile et desktop
+
+### 🔄 **Automatisation Complète**
 - **Collecte automatique** : APIs multiples (CoinGecko, Alternative.me, etc.)
-- **Pipeline orchestré** : Dagster pour l'ETL et le monitoring
+- **Pipeline orchestré** : Dagster pour ETL et monitoring
 - **Containerisation** : Docker Compose pour déploiement simplifié
-- **Monitoring intégré** : Health checks et logs centralisés
+- **Health monitoring** : Surveillance automatique des services
+
+---
 
 ## 🏗️ Architecture
 
+### 📐 Vue d'ensemble Architecture
+
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   APIs Externes │    │   Dagster ETL   │    │   PostgreSQL    │
-│                 │───▶│                 │───▶│                 │
-│ • CoinGecko     │    │ • Extraction    │    │ • Données       │
-│ • Alternative.me│    │ • Transformation│    │ • Persistance   │
-│ • Blockchain.info│   │ • Chargement    │    │                 │
+│   🌐 APIs       │    │   🔄 Dagster    │    │   🗄️ PostgreSQL │
+│   Externes      │───▶│   Pipeline ETL  │───▶│   Base Données  │
+│                 │    │                 │    │                 │
+│ • CoinGecko     │    │ • Extraction    │    │ • Persistance   │
+│ • Alternative.me│    │ • Transformation│    │ • Indexation    │
+│ • Blockchain.io │    │ • Chargement    │    │ • Optimisation  │
 │ • Yahoo Finance │    │                 │    │                 │
 └─────────────────┘    └─────────────────┘    └─────────────────┘
                                 │                       │
                                 ▼                       ▼
                        ┌─────────────────┐    ┌─────────────────┐
-                       │   Flask ML API  │    │   Streamlit UI  │
+                       │   🤖 Flask API  │    │   🖥️ Streamlit  │
+                       │   ML Backend    │◀───│   Frontend UI   │
                        │                 │    │                 │
-                       │ • Prédictions   │◀───│ • 9 Pages       │
+                       │ • Prédictions   │    │ • 9 Pages       │
                        │ • LSTM Model    │    │ • Visualisation │
-                       │ • Recommandations│   │ • Guide DCA     │
+                       │ • Recommandations│   │ • Interaction   │
                        └─────────────────┘    └─────────────────┘
                                               │
                                               ▼
                                      ┌─────────────────┐
-                                     │   pgAdmin4      │
+                                     │   🛠️ pgAdmin4   │
+                                     │   Administration│
                                      │                 │
-                                     │ • Administration│
-                                     │ • Monitoring DB │
+                                     │ • Gestion DB    │
+                                     │ • Monitoring    │
                                      └─────────────────┘
 ```
 
+### 🐳 Services Docker
+
+| Service | Description | Port | Technologie |
+|---------|------------|------|-------------|
+| **cryptoviz_db** | Base de données principale | 5432 | PostgreSQL 17.5 |
+| **pgadmin** | Interface d'administration | 5050 | pgAdmin4 |
+| **dagster_ui** | Interface pipeline ETL | 3000 | Dagster WebUI |
+| **dagster_daemon** | Orchestration automatique | - | Dagster Daemon |
+| **bitcoin-api** | API prédictions ML | 5001 | Flask + TensorFlow |
+| **streamlit_app** | Interface utilisateur | 8501 | Streamlit + Plotly |
+
+---
+
 ## 📋 Prérequis
 
+### 🔧 Système
 - **Docker Desktop** : [Télécharger ici](https://www.docker.com/products/docker-desktop/)
 - **Git** : Pour cloner le repository
 - **8 GB RAM minimum** : Pour faire tourner tous les services
-- **Kubernetes activé** dans Docker Desktop (optionnel, selon mémoire utilisateur)
+- **Espace disque** : 5 GB pour images Docker et données
 
-## 🚀 Installation et Démarrage
+### 💻 Compatibilité
+- **Windows 10/11** : Docker Desktop + WSL2
+- **macOS** : Docker Desktop (Intel/Apple Silicon)
+- **Linux** : Docker + Docker Compose
+
+---
+
+## 🚀 Installation Rapide
 
 ### 1. 📥 Cloner le projet
 ```bash
-git clone <repository-url>
-cd cryptoViz
+git clone https://github.com/votre-username/cryptoviz.git
+cd cryptoviz
 ```
 
-### 2. ⚙️ Configuration des variables d'environnement
+### 2. ⚙️ Configuration
 ```bash
-# Copier le template
+# Copier le template de configuration
 cp env.txt .env
 
-# Éditer .env avec vos valeurs
-# Obligatoire à modifier :
-ETL_USER_POSTGRESQL=your_username
-ETL_PSWD_POSTGRESQL=your_secure_password
-PGADMIN_DEFAULT_EMAIL=admin@admin.com
-PGADMIN_DEFAULT_PASSWORD=your_admin_password
+# Éditer les variables d'environnement (OBLIGATOIRE)
+nano .env  # ou votre éditeur préféré
 ```
 
-### 3. 🐳 Démarrage des services
+**Variables à modifier dans `.env` :**
+```bash
+# Base de données PostgreSQL
+ETL_USER_POSTGRESQL=votre_utilisateur
+ETL_PSWD_POSTGRESQL=votre_mot_de_passe_securise
+
+# pgAdmin4
+PGADMIN_DEFAULT_EMAIL=admin@cryptoviz.com
+PGADMIN_DEFAULT_PASSWORD=votre_mot_de_passe_admin
+```
+
+### 3. 🐳 Démarrage
 ```bash
 # Construction et démarrage de tous les services
 docker-compose up --build -d
 
-# Vérifier le statut
+# Vérifier le statut des services
 docker-compose ps
 ```
 
-## 📊 Initialisation des Données
-
-### 1. 🎯 Matérialisation Dagster
-1. Ouvrir **Dagster UI** : http://localhost:3000
+### 4. 📊 Initialisation des données
+1. **Ouvrir Dagster UI** : http://localhost:3000
 2. Aller dans **"Assets"**
 3. **Matérialiser dans l'ordre** :
-   ```
-   1. assets_load (APIs externes)
-   2. assets_history (transformations)
-   3. assets_price (données de marché)
-   ```
+   - `assets_load` (données APIs externes)
+   - `assets_history` (transformations et calculs)
+   - `assets_price` (données de marché)
 
-### 2. 🧹 Nettoyage du cache
-- Dans **Streamlit** : Menu → **Clear cache**
-- Rafraîchir la page
+### 5. ✅ Vérification
+- **Streamlit** : http://localhost:8501 ✨
+- **Dagster** : http://localhost:3000 📊
+- **pgAdmin** : http://localhost:5050 🛠️
+- **API ML** : http://localhost:5001/health 🤖
 
-## 🌐 Accès aux Services
+---
 
-| Service | URL | Description |
+## 📊 Utilisation
+
+### 🌐 Accès aux Services
+
+| Service | URL | Identifiants |
 |---------|-----|-------------|
-| **Streamlit Dashboard** | http://localhost:8501 | Interface principale d'analyse |
-| **Dagster UI** | http://localhost:3000 | Orchestration et monitoring ETL |
-| **pgAdmin4** | http://localhost:5050 | Administration PostgreSQL |
-| **Flask API** | http://localhost:5001 | API ML (prédictions) |
-| **PostgreSQL** | localhost:5432 | Base de données (accès direct) |
+| **🖥️ Streamlit Dashboard** | http://localhost:8501 | Accès direct |
+| **📊 Dagster ETL** | http://localhost:3000 | Accès direct |
+| **🛠️ pgAdmin4** | http://localhost:5050 | Voir `.env` |
+| **🤖 API ML** | http://localhost:5001 | Accès direct |
 
-### 🔑 Identifiants par défaut
-- **pgAdmin4** : Configuré dans votre fichier `.env`
-- **PostgreSQL** : Connexion automatique via pgAdmin4
+### 📱 Guide des Pages Streamlit
 
-## 📱 Guide d'utilisation
+#### 1. **📚 Contexte & Histoire Bitcoin**
+- Histoire et contexte du Bitcoin
+- Événements marquants du marché
+- Comprendre la volatilité
 
-### 📄 **Pages Streamlit Disponibles**
+#### 2. **💰 Stratégie DCA (Dollar Cost Averaging)**
+- **Guide complet** : Qu'est-ce que le DCA ?
+- **Simulateur interactif** : Calculs de performance
+- **Comparaison plateformes** : Binance vs Trade Republic
+- **Planning mensuel** : Routine d'investissement optimisée
 
-1. **🏠 Accueil** : Vue d'ensemble et navigation
-2. **📚 Contexte & Histoire Bitcoin** : Background et contexte historique
-3. **💰 Explication Stratégie** : Guide complet DCA avec simulateur
-4. **🌍 Indicateurs Macroéconomiques** : Corrélations marchés traditionnels
-5. **📊 Indicateurs Techniques** : RSI, MM200, MVRV Z-Score avec rainbow charts
-6. **⛓️ Indicateurs On-Chain** : Métriques blockchain natives
-7. **😨 Sentiment Marché** : Fear & Greed Index, Social Index
-8. **💼 Portefeuille** : Suivi et simulation d'investissements
-9. **🤖 Recommandations** : Prédictions ML et conseils DCA automatisés
+#### 3. **🌍 Indicateurs Macroéconomiques**
+- Corrélations avec marchés traditionnels
+- Impact événements économiques
+- Analyse sentiment institutionnel
 
-### 🎯 **Fonctionnalités Clés**
+#### 4. **📊 Indicateurs Techniques**
+- **RSI14** : Force relative avec rainbow chart
+- **MM200** : Moyenne mobile 200 jours
+- **MVRV Z-Score** : Indicateur de surévaluation/sous-évaluation
 
-#### 📈 Visualisations Avancées
-- **Rainbow Charts** : Zones colorées pour interpréter les indicateurs
-- **Graphiques interactifs** : Zoom, hover, export
-- **Tables téléchargeables** : Export CSV pour analyses externes
+#### 5. **⛓️ Indicateurs On-Chain**
+- Adresses actives uniques
+- Volume de transactions
+- Hash rate et sécurité réseau
 
-#### 🤖 Prédictions ML
-- **Horizon multi-temporel** : J+1, J+7, J+30
-- **Variations calculées** : Pourcentages de hausse/baisse prévus
-- **Indicateurs techniques** : MM200 et RSI14 en temps réel
-- **Recommandations DCA** : Acheter, attendre, ou réduire
+#### 6. **😨 Sentiment Marché**
+- **Fear & Greed Index** : Émotions du marché (0-100)
+- Analyse sentiment social
+- Indicateurs comportementaux
 
-#### 💡 Guide Stratégique
-- **Formation DCA complète** : Pourquoi, comment, quand
-- **Comparaison plateformes** : Binance+Ledger vs Trade Republic
-- **Simulateur interactif** : Calculs de performance sur 5+ ans
-- **Planning mensuel** : Routine optimisée pour investissements
+#### 7. **💼 Portefeuille**
+- Simulation investissements DCA
+- Calcul performances historiques
+- Projection future basée sur stratégie
 
-## 🛠️ Commandes Utiles
+#### 8. **🤖 Recommandations**
+- **Prédictions ML** : Prix J+1, J+7, J+30
+- **Recommandations DCA** : Acheter/Attendre/Réduire
+- **Confiance du modèle** : Score de fiabilité
+- **Analyse technique** : RSI et MM200 temps réel
 
-### 📊 Monitoring et Logs
+#### 9. **📝 Feedback**
+- Retours utilisateurs
+- Suggestions d'amélioration
+- Support technique
+
+### 🎨 Fonctionnalités Avancées
+
+#### 📈 Rainbow Charts
+Les graphiques utilisent des **zones colorées** pour interpréter facilement les indicateurs :
+- 🟢 **Vert** : Zone d'achat recommandée
+- 🟡 **Jaune** : Zone neutre
+- 🔴 **Rouge** : Zone de prudence/vente
+
+#### 📊 Export de Données
+- **Format CSV** : Toutes les tables sont téléchargeables
+- **Graphiques** : Export PNG/SVG haute qualité
+- **Rapports** : Génération automatique d'analyses
+
+---
+
+## 🔧 Développement
+
+### 🐍 Environnement Local (Optionnel)
+
+#### Streamlit Frontend
 ```bash
-# Voir tous les logs en temps réel
+cd front_end_streamlit_app
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+#### Flask API Backend
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python start_backend.py
+```
+
+#### Dagster ETL
+```bash
+cd platform_dagster
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+dagster dev -f definitions.py
+```
+
+### 🛠️ Ajout de Nouvelles Fonctionnalités
+
+#### Nouvelle Page Streamlit
+1. Créer `front_end_streamlit_app/pages/X_Nom_Page.py`
+2. Suivre la convention de nommage numérotée
+3. Redémarrer : `docker-compose restart streamlit_app`
+
+#### Nouvel Asset Dagster
+1. Modifier dans `platform_dagster/assets/`
+2. Ajouter aux `definitions.py`
+3. Redémarrer : `docker-compose restart dagster_ui dagster_daemon`
+
+#### Nouvelle Route API
+1. Ajouter dans `backend/api.py`
+2. Implémenter dans `backend/services/`
+3. Redémarrer : `docker-compose restart bitcoin-api`
+
+### 🔄 Commandes Utiles
+
+#### Monitoring
+```bash
+# Logs en temps réel de tous les services
 docker-compose logs -f
 
 # Logs d'un service spécifique
 docker-compose logs -f streamlit_app
-docker-compose logs -f dagster_ui
 docker-compose logs -f bitcoin-api
 
-# Statut des services
+# Statut et santé des services
 docker-compose ps
+docker stats
 ```
 
-### 🔄 Gestion des Services
+#### Maintenance
 ```bash
-# Redémarrer un service spécifique
+# Redémarrer un service
 docker-compose restart streamlit_app
 
 # Redémarrer tous les services
@@ -213,257 +345,59 @@ docker-compose restart
 # Arrêter tous les services
 docker-compose down
 
-# Arrêter et supprimer les volumes (ATTENTION : perte de données)
-docker-compose down -v
+# Reconstruction complète
+docker-compose down -v  # ATTENTION: supprime les données
+docker-compose up --build -d
 ```
 
-### 🗄️ Accès Base de Données
+#### Base de Données
 ```bash
-# Connexion directe PostgreSQL
+# Accès direct PostgreSQL
 docker exec -it cryptoviz_db psql -U cryptoviz_user -d CryptoViz
 
-# Backup de la base
-docker exec cryptoviz_db pg_dump -U cryptoviz_user CryptoViz > backup.sql
+# Backup complet
+docker exec cryptoviz_db pg_dump -U cryptoviz_user CryptoViz > backup_$(date +%Y%m%d).sql
 
-# Restore de la base
+# Restore
 docker exec -i cryptoviz_db psql -U cryptoviz_user CryptoViz < backup.sql
 ```
 
-## 🔧 Développement
-
-### 🐍 Développement Local (Optionnel)
-
-#### Streamlit
-```bash
-cd front_end_streamlit_app
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-#### Dagster
-```bash
-cd platform_dagster
-pip install -r requirements.txt
-dagster dev -f definitions.py
-```
-
-#### Flask API
-```bash
-cd backend
-pip install -r requirements.txt
-python start_backend.py
-```
-
-### 🧪 Ajout de Nouvelles Fonctionnalités
-
-#### Nouvelle Page Streamlit
-1. Créer `front_end_streamlit_app/pages/X_Nom_Page.py`
-2. Suivre la convention de nommage numérotée
-3. Redémarrer le service Streamlit
-
-#### Nouvel Asset Dagster
-1. Créer/modifier dans `platform_dagster/assets/`
-2. Ajouter aux `definitions.py`
-3. Redémarrer Dagster
-
-#### Nouvelle Route API
-1. Ajouter dans `backend/api.py`
-2. Implémenter la logique dans `backend/services/`
-3. Redémarrer le service `bitcoin-api`
-
-## 📁 Structure du Projet
-
-```
-cryptoViz/
-├── 📋 docker-compose.yml                    # Orchestration Docker Compose
-├── 📋 env.txt                              # Template variables d'environnement
-├── 📋 pgadmin_servers.json                 # Configuration pgAdmin4
-├── 
-├── 🔧 platform_dagster/                    # Pipeline ETL avec Dagster
-│   ├── assets/                             # Assets Dagster
-│   │   ├── assets_history.py              # Données historiques et métriques
-│   │   ├── assets_price.py                # Données de prix et marché
-│   │   └── assets_load.py                 # Chargement et APIs externes
-│   ├── definitions.py                      # Définitions et orchestration
-│   ├── resources.py                        # Ressources externes (APIs)
-│   ├── workspace.yaml                      # Configuration workspace
-│   ├── requirements.txt                    # Dépendances Python
-│   └── Dockerfile                          # Image Docker Dagster
-│
-├── 🖥️ front_end_streamlit_app/             # Interface utilisateur Streamlit
-│   ├── app.py                              # Application principale
-│   ├── pages/                              # Pages spécialisées (9 pages)
-│   │   ├── 1_Contexte_Histoire_Bitcoin.py # Contexte historique
-│   │   ├── 2_Explication_Stratégie.py     # Guide DCA complet
-│   │   ├── 3_Indicateurs_Macroeconomiques.py # Macro
-│   │   ├── 4_Indicateurs_Techniques.py    # Analyse technique
-│   │   ├── 5_Indicateurs_On_Chain.py      # Métriques blockchain
-│   │   ├── 6_Sentiment_Marche.py          # Fear & Greed Index
-│   │   ├── 7_Portefeuille.py              # Suivi investissements
-│   │   ├── 8_Recommendations.py           # ML et recommandations
-│   │   └── 9_Feedback.py                  # Retours utilisateurs
-│   ├── utils/                              # Utilitaires et helpers
-│   │   └── data_loader.py                 # Fonctions de chargement données
-│   ├── config.toml                         # Configuration Streamlit
-│   ├── requirements.txt                    # Dépendances Python
-│   └── Dockerfile                          # Image Docker Streamlit
-│
-├── 🤖 backend/                             # API Machine Learning Flask
-│   ├── api.py                              # Endpoints REST
-│   ├── services/                           # Logique métier ML
-│   │   └── prediction_service.py          # Service prédictions LSTM
-│   ├── utils/                              # Utilitaires backend
-│   │   └── data_loader.py                 # Chargement données (backend)
-│   ├── requirements.txt                    # Dépendances Python ML
-│   └── Dockerfile                          # Image Docker Flask
-│
-├── 🧠 models/                              # Modèles Machine Learning
-│   └── bitcoin_lstm_model.h5              # Modèle LSTM pré-entraîné
-│
-├── 📖 docs/                               # Documentation
-│   ├── README.md                          # Documentation principale
-│   └── architecture.md                    # Architecture détaillée
-│
-└── 🚀 start_backend.py                    # Point d'entrée API Flask
-```
-
-## 🆘 Dépannage
-
-### ❌ **Problèmes Courants**
-
-#### 🔗 Erreur de connexion API ML
-```bash
-# Vérifier le statut du service
-docker-compose ps bitcoin-api
-
-# Vérifier les logs
-docker-compose logs bitcoin-api
-
-# Rebuilder si nécessaire
-docker-compose up bitcoin-api --build -d
-```
-
-#### 🗄️ Problème de base de données
-```bash
-# Vérifier PostgreSQL
-docker-compose ps cryptoviz_db
-
-# Logs PostgreSQL
-docker-compose logs cryptoviz_db
-
-# Test de connexion
-docker exec cryptoviz_db pg_isready -U cryptoviz_user
-```
-
-#### 📊 Données manquantes dans Streamlit
-1. **Matérialiser les assets** dans Dagster UI
-2. **Vider le cache** Streamlit (Menu → Clear cache)
-3. **Redémarrer** le service Streamlit
-
-#### 🐳 Problèmes Docker
-```bash
-# Nettoyage complet (ATTENTION : supprime tout)
-docker-compose down -v
-docker system prune -f
-docker-compose up --build -d
-
-# Vérifier l'espace disque
-docker system df
-```
-
-### 🔧 **Commandes de Diagnostic**
-
-```bash
-# Santé générale des services
-docker-compose ps
-
-# Utilisation des ressources
-docker stats
-
-# Logs en temps réel
-docker-compose logs -f --tail=100
-
-# Vérification réseau
-docker network ls
-docker network inspect cryptoviz-fa6b01c4a9e3b0591bae091e4b5c3d1d0dc95b2b_bitcoin-network
-```
-
-### 📞 **Support**
-
-Pour des problèmes persistants :
-1. **Vérifier les logs** avec les commandes ci-dessus
-2. **Redémarrer les services** concernés
-3. **Consulter la documentation** d'architecture
-4. **Nettoyer et reconstruire** en dernier recours
-
 ---
 
-## 🧪 **Tests et Qualité**
+## 🧪 Tests
 
-### 🔍 **Suite de Tests Complète**
+CryptoViz inclut une **suite de tests complète** validant tous les composants critiques.
 
-Le projet inclut une suite de tests robuste couvrant tous les composants critiques :
-
-#### **Types de Tests Implémentés**
-
-**🗄️ Tests Base de Données (`test_database.py`)**
-- Connectivité PostgreSQL en mode Docker
-- Validation des tables et des données Dagster
-- Tests de requêtes et de performance
-- Vérification de l'intégrité des données
-
-**🔌 Tests API Backend (`test_api_real.py`)**
-- Endpoints Flask (`/health`, `/predict`)
-- Validation des réponses JSON
-- Tests de performance et temps de réponse
-- Gestion des erreurs et CORS
-- Intégration Yahoo Finance et modèle ML
-
-**🤖 Tests Modèle ML (`test_ml_model.py`)**
-- Existence et chargement du modèle TensorFlow
-- Validation des prédictions Bitcoin
-- Tests de performance du service de prédiction
-- Gestion des dépendances (TensorFlow, scikit-learn)
-
-**🖥️ Tests Interface Streamlit (`test_streamlit_docker.py`)**
-- Connectivité de l'application
-- Structure multi-pages
-- Intégration Docker
-- Validation du contenu HTML
-
-#### **Exécution des Tests**
-
-**🚀 Commande Rapide (Recommandée)**
+### 🚀 Exécution Rapide (Recommandée)
 ```bash
-# 1. Configuration environnement de test (première fois uniquement)
+# 1. Configuration environnement (première fois uniquement)
 python tests/setup_test_env.py
 
-# 2. Suite complète optimisée - format propre
+# 2. Suite complète optimisée
 python tests/run_tests_working.py
 ```
 
-**🔧 Tests Individuels**
+### 🔬 Tests Détaillés
+
+#### Types de Tests Disponibles
+- **🗄️ Tests Base de Données** : Connectivité PostgreSQL, intégrité données
+- **🔌 Tests API Backend** : Endpoints Flask, prédictions ML
+- **🤖 Tests Modèle ML** : Chargement TensorFlow, cohérence prédictions
+- **🖥️ Tests Interface** : Streamlit, pages multiples
+
+#### Exécution par Catégorie
 ```bash
-# Base de données
-python -m pytest tests/test_database.py --tb=no -q
+# Tests individuels
+python -m pytest tests/test_database.py -v
+python -m pytest tests/test_api_real.py -v
+python -m pytest tests/test_ml_model.py -v
+python -m pytest tests/test_streamlit_docker.py -v
 
-# API Backend
-python -m pytest tests/test_api_real.py --tb=no -q
-
-# Modèle ML
-python -m pytest tests/test_ml_model.py --tb=no -q
-
-# Interface Streamlit
-python -m pytest tests/test_streamlit_docker.py --tb=no -q
+# Tests avec couverture
+python -m pytest tests/ --cov=. --cov-report=html
 ```
 
-**📊 Avec Couverture de Code**
-```bash
-python -m pytest tests/ --cov=front_end_streamlit_app --cov=backend --cov-report=term-missing --tb=no -q
-```
-
-#### **Résultats Attendus (Docker Actif)**
-
+### 📊 Résultats Attendus
 ```
 📊 RÉSUMÉ DES TESTS
 ================================================================================
@@ -472,64 +406,186 @@ python -m pytest tests/ --cov=front_end_streamlit_app --cov=backend --cov-report
 ❌ Échecs: 0
 📈 Taux de réussite: 100.0%
 ⏱️  Temps total: ~26s
-
-🔍 DÉTAIL DES RÉSULTATS:
-✅ Tests Base de Données PostgreSQL: SUCCÈS (~8s)
-✅ Tests API Backend Flask: SUCCÈS (~3s)
-✅ Tests Modèle Machine Learning: SUCCÈS (~3s)
-✅ Tests Application Streamlit: SUCCÈS (~2s)
-✅ Couverture de Code: SUCCÈS (~10s)
 ```
 
-#### **Prérequis pour les Tests**
+### 📋 Prérequis Tests
+- ✅ Docker Desktop actif
+- ✅ Services CryptoViz démarrés (`docker-compose up -d`)
+- ✅ Python 3.8+ installé
 
-- ✅ **Docker Desktop** en fonctionnement
-- ✅ **Services CryptoViz** démarrés (`docker-compose up -d`)
-- ✅ **Environnement virtuel dédié** (créé automatiquement par `python tests/setup_test_env.py`)
-- ✅ **Python 3.8+** compatible
-
-#### **Guide Détaillé**
-
-Pour plus d'informations sur la configuration et le dépannage des tests :
-📖 **[Guide Complet des Tests](tests/GUIDE_TESTS.md)**
-
-### 🎯 **Options Avancées de Test**
-
-```bash
-# Tests par catégorie
-python -m pytest -m "database" --tb=no -q      # Tests DB uniquement
-python -m pytest -m "api" --tb=no -q           # Tests API uniquement
-python -m pytest -m "integration" --tb=no -q   # Tests d'intégration
-python -m pytest -m "docker" --tb=no -q        # Tests nécessitant Docker
-
-# Mode verbeux pour debugging
-python -m pytest tests/test_api_real.py -v -s
-
-# Tests en parallèle (plus rapide)
-python -m pytest tests/ -n auto --tb=no -q
-```
-
-### 📈 **Métriques de Qualité**
-
-- **Couverture de code** : Backend ~85%, Frontend ~70%
-- **Temps d'exécution** : Suite complète < 30 secondes
-- **Fiabilité** : 100% de succès avec Docker actif
-- **Détection d'erreurs** : Validation automatique des composants critiques
+**📖 Guide détaillé** : [GUIDE_TESTS.md](tests/GUIDE_TESTS.md)
 
 ---
 
-## 🏆 **Fonctionnalités Avancées**
+## 📁 Structure du Projet
 
-### 🎯 **Intégration Complète**
-- **Pipeline automatisé** : De la collecte à la visualisation
-- **ML en temps réel** : Prédictions actualisées selon données récentes
-- **Interface adaptative** : Responsive design pour tous écrans
-- **Export de données** : CSV, visualisations, rapports
+```
+CryptoViz/
+├── 📋 docker-compose.yml              # Orchestration principale
+├── 📋 env.txt                         # Template configuration
+├── 📋 pgadmin_servers.json            # Configuration pgAdmin
+│
+├── 🔧 platform_dagster/               # Pipeline ETL Dagster
+│   ├── assets/                        # Assets de données
+│   │   ├── assets_history.py         # Données historiques
+│   │   ├── assets_price.py           # Prix et marché
+│   │   └── assets_load.py            # APIs externes
+│   ├── definitions.py                 # Orchestration
+│   ├── resources.py                   # Ressources externes
+│   ├── workspace.yaml                 # Configuration
+│   └── requirements.txt               # Dépendances
+│
+├── 🖥️ front_end_streamlit_app/        # Interface Streamlit
+│   ├── app.py                         # Application principale
+│   ├── pages/                         # 9 pages spécialisées
+│   │   ├── 1_Contexte_Histoire_Bitcoin.py
+│   │   ├── 2_Explication_Stratégie.py
+│   │   ├── 3_Indicateurs_Macroeconomiques.py
+│   │   ├── 4_Indicateurs_Techniques.py
+│   │   ├── 5_Indicateurs_On_Chain.py
+│   │   ├── 6_Sentiment_Marche.py
+│   │   ├── 7_Portefeuille.py
+│   │   ├── 8_Recommendations.py
+│   │   └── 9_Feedback.py
+│   ├── utils/data_loader.py           # Chargement données
+│   └── requirements.txt               # Dépendances
+│
+├── 🤖 backend/                        # API Machine Learning
+│   ├── api.py                         # Endpoints REST
+│   ├── services/prediction_service.py # Service ML
+│   ├── utils/data_loader.py          # Utilitaires
+│   └── requirements.txt               # Dépendances
+│
+├── 🧠 models/                         # Modèles ML
+│   └── bitcoin_lstm_model.h5         # Modèle LSTM pré-entraîné
+│
+├── 🧪 tests/                          # Suite de tests
+│   ├── test_database.py              # Tests PostgreSQL
+│   ├── test_api_real.py              # Tests API Flask
+│   ├── test_ml_model.py              # Tests modèle ML
+│   ├── test_streamlit_docker.py      # Tests Streamlit
+│   ├── run_tests_working.py          # Exécution optimisée
+│   └── GUIDE_TESTS.md                # Documentation tests
+│
+├── 📖 docs/                          # Documentation
+│   ├── README.md                     # Documentation principale
+│   ├── architecture.md               # Architecture détaillée
+│   └── CICD.md                       # Pipeline CI/CD
+│
+└── 📊 monitoring/                    # Monitoring Prometheus/Grafana
+    ├── docker-compose.yml            # Stack monitoring
+    ├── grafana/dashboards/           # Dashboards pré-configurés
+    └── prometheus/prometheus.yml     # Configuration métriques
+```
+
+---
+
+## 🆘 Support
+
+### ❌ Problèmes Courants
+
+#### 🔗 **API ML non disponible**
+```bash
+# Diagnostic
+docker-compose ps bitcoin-api
+docker-compose logs bitcoin-api
+
+# Solution
+docker-compose restart bitcoin-api
+# ou reconstruction:
+docker-compose up bitcoin-api --build -d
+```
+
+#### 🗄️ **Problème base de données**
+```bash
+# Vérification
+docker-compose ps cryptoviz_db
+docker exec cryptoviz_db pg_isready -U cryptoviz_user
+
+# Test connexion
+docker-compose logs cryptoviz_db
+```
+
+#### 📊 **Données manquantes Streamlit**
+1. **Matérialiser assets** dans Dagster UI (http://localhost:3000)
+2. **Vider cache** Streamlit (Menu → Clear cache)
+3. **Redémarrer** : `docker-compose restart streamlit_app`
+
+#### 🐳 **Services qui ne démarrent pas**
+```bash
+# Diagnostic complet
+docker-compose ps
+docker stats
+
+# Nettoyage et reconstruction
+docker-compose down -v  # ATTENTION: supprime données
+docker system prune -f
+docker-compose up --build -d
+```
+
+### 🔧 Diagnostic Avancé
+
+```bash
+# Santé générale
+docker-compose ps
+docker system df
+
+# Ressources système
+docker stats --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}"
+
+# Logs centralisés
+docker-compose logs -f --tail=100
+
+# Réseau Docker
+docker network ls
+docker network inspect cryptoviz_default
+```
+
+### 📞 Aide Supplémentaire
+
+1. **📖 Documentation détaillée** : [architecture.md](docs/architecture.md)
+2. **🧪 Guide des tests** : [GUIDE_TESTS.md](tests/GUIDE_TESTS.md)
+3. **🔄 Pipeline CI/CD** : [CICD.md](docs/CICD.md)
+4. **💬 Issues GitHub** : Pour signaler bugs et suggestions
+
+### 🔄 Processus de Dépannage
+
+1. **Vérifier les logs** avec les commandes de diagnostic
+2. **Redémarrer services** concernés individuellement
+3. **Consulter documentation** d'architecture pour compréhension
+4. **Nettoyer et reconstruire** en dernier recours
+
+---
+
+## 🏆 Fonctionnalités Avancées
+
+### 🎯 **Points Forts de CryptoViz**
+
+- **🔄 Pipeline automatisé** : De la collecte à la visualisation
+- **🤖 ML en temps réel** : Prédictions actualisées
+- **📱 Interface intuitive** : Accessible aux débutants et experts
+- **📊 Analyses complètes** : Technique, on-chain, sentiment, macro
+- **💡 Éducation DCA** : Formation complète à l'investissement systématique
+- **🔧 Architecture moderne** : Containerisée, scalable, maintenable
 
 ### 🚀 **Performance et Fiabilité**
-- **Containerisation** : Isolation et reproductibilité
-- **Health checks** : Monitoring automatique des services
-- **Persistance** : Données sauvegardées via volumes Docker
-- **Évolutivité** : Architecture modulaire pour ajouts futurs
 
-**CryptoViz** vous offre une plateforme complète pour analyser Bitcoin et prendre des décisions d'investissement éclairées basées sur des données réelles et des prédictions ML avancées. 🚀
+- **Containerisation** : Isolation et reproductibilité garanties
+- **Health checks** : Monitoring automatique de tous les services
+- **Persistance** : Données sauvegardées via volumes Docker
+- **Tests automatisés** : Suite complète pour validation continue
+- **Documentation** : Architecture et usage détaillés
+
+### 🔮 **Roadmap Future**
+
+- **Multi-crypto** : Extension Ethereum, altcoins
+- **Mobile app** : Interface native ou PWA
+- **Alertes temps réel** : Notifications push, email
+- **Communauté** : Partage d'analyses, forums
+- **ML avancé** : Modèles ensemble, deep learning
+
+---
+
+**CryptoViz** vous offre une plateforme complète pour analyser Bitcoin, comprendre les marchés, et prendre des décisions d'investissement éclairées basées sur des données réelles et des prédictions ML avancées. 
+
+🎯 **Commencez votre analyse Bitcoin dès maintenant !** 🚀
