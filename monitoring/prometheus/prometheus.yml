@@ -1,0 +1,44 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  # Prometheus lui-même
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Node Exporter - Métriques système
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # cAdvisor - Métriques containers
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  # API Bitcoin CryptoViz
+  - job_name: 'cryptoviz-api'
+    static_configs:
+      - targets: ['cryptoviz-fa6b01c4a9e3b0591bae091e4b5c3d1d0dc95b2b_bitcoin-api_1:5001']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Base de données PostgreSQL (si exporter activé)
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['cryptoviz-fa6b01c4a9e3b0591bae091e4b5c3d1d0dc95b2b_cryptoviz_db_1:5432']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Streamlit app (si métriques disponibles)
+  - job_name: 'streamlit'
+    static_configs:
+      - targets: ['cryptoviz-fa6b01c4a9e3b0591bae091e4b5c3d1d0dc95b2b_streamlit_app_1:8501']
+    metrics_path: '/metrics'
+    scrape_interval: 60s

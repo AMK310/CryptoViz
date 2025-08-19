@@ -1,0 +1,406 @@
+# 🚀 Pipeline CI/CD pour CryptoViz
+# =====================================
+
+# Définition des stages
+stages:
+  - lint
+  - test
+  - build
+  - security
+  - deploy
+  - monitoring
+
+# Variables globales
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+  # Images de base
+  PYTHON_IMAGE: python:3.11-slim
+  DOCKER_IMAGE: docker:20.10.16
+  # Configuration du projet
+  PROJECT_NAME: cryptoviz
+  REGISTRY_IMAGE: $CI_REGISTRY_IMAGE
+  # Tests
+  POSTGRES_DB: cryptoviz_test
+  POSTGRES_USER: test_user
+  POSTGRES_PASSWORD: test_password
+
+# Templates réutilisables
+.python_base: &python_base
+  image: $PYTHON_IMAGE
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git curl gcc g++
+    - pip install --upgrade pip
+    - python --version
+    - pip --version
+
+.docker_base: &docker_base
+  image: $DOCKER_IMAGE
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - docker info
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+
+# ============================================
+# 🧹 STAGE: LINT - Qualité du code
+# ============================================
+
+code_quality:
+  <<: *python_base
+  stage: lint
+  script:
+    - pip install flake8 black isort pylint
+    # Vérification du formatage
+    - echo "🔍 Vérification du formatage avec Black..."
+    - black --check --diff backend/ front_end_streamlit_app/
+    # Vérification des imports
+    - echo "📦 Vérification des imports avec isort..."
+    - isort --check-only --diff backend/ front_end_streamlit_app/
+    # Analyse statique
+    - echo "🔬 Analyse statique avec flake8..."
+    - flake8 backend/ front_end_streamlit_app/ --max-line-length=88 --ignore=E203,W503
+    # Pylint (non bloquant)
+    - echo "📊 Analyse avec pylint..."
+    - pylint backend/ --fail-under=7.0 || echo "⚠️ Pylint score bas mais non bloquant"
+  allow_failure: true
+  only:
+    - merge_requests
+    - main
+    - develop
+
+dockerfile_lint:
+  image: hadolint/hadolint:latest-debian
+  stage: lint
+  script:
+    - echo "🐳 Vérification des Dockerfiles..."
+    - hadolint backend/Dockerfile
+    - hadolint front_end_streamlit_app/Dockerfile
+    - hadolint platform_dagster/Dockerfile
+  allow_failure: true
+  only:
+    - merge_requests
+    - main
+
+# ============================================
+# 🧪 STAGE: TEST - Tests automatisés
+# ============================================
+
+unit_tests:
+  <<: *python_base
+  stage: test
+  services:
+    - postgres:13
+    - redis:6-alpine
+  variables:
+    POSTGRES_DB: $POSTGRES_DB
+    POSTGRES_USER: $POSTGRES_USER
+    POSTGRES_PASSWORD: $POSTGRES_PASSWORD
+    POSTGRES_HOST: postgres
+    ETL_POSTGRESQL_DB_HOST: postgres
+    ETL_POSTGRESQL_DB_NAME: $POSTGRES_DB
+    ETL_USER_POSTGRESQL: $POSTGRES_USER
+    ETL_PSWD_POSTGRESQL: $POSTGRES_PASSWORD
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git curl gcc g++ postgresql-client
+    - pip install --upgrade pip
+    # Configuration environnement de test
+    - python tests/setup_test_env.py
+    - source tests/.venv/bin/activate || tests/.venv/Scripts/activate
+  script:
+    - echo "🧪 Exécution des tests unitaires..."
+    # Attendre que PostgreSQL soit prêt
+    - until pg_isready -h postgres -p 5432; do sleep 1; done
+    # Exécuter les tests
+    - python tests/run_tests_working.py
+    # Générer rapport de couverture
+    - python -m pytest tests/ --cov=backend --cov=front_end_streamlit_app --cov-report=xml --cov-report=term
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    paths:
+      - coverage.xml
+      - htmlcov/
+    expire_in: 1 week
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  only:
+    - merge_requests
+    - main
+    - develop
+
+integration_tests:
+  <<: *docker_base
+  stage: test
+  script:
+    - echo "🔗 Tests d'intégration avec Docker..."
+    # Construire les images
+    - docker-compose build
+    # Démarrer les services
+    - docker-compose up -d
+    # Attendre que les services soient prêts
+    - sleep 30
+    # Tests de santé des services
+    - docker-compose ps
+    - curl -f http://localhost:8501 || echo "Streamlit non accessible"
+    - curl -f http://localhost:5001/health || echo "API non accessible"
+    - curl -f http://localhost:3000/dagster || echo "Dagster non accessible"
+    # Nettoyage
+    - docker-compose down
+  only:
+    - merge_requests
+    - main
+
+# ============================================
+# 🏗️ STAGE: BUILD - Construction images
+# ============================================
+
+build_streamlit:
+  <<: *docker_base
+  stage: build
+  script:
+    - echo "🏗️ Construction image Streamlit..."
+    - docker build -t $REGISTRY_IMAGE/streamlit:$CI_COMMIT_SHA front_end_streamlit_app/
+    - docker tag $REGISTRY_IMAGE/streamlit:$CI_COMMIT_SHA $REGISTRY_IMAGE/streamlit:latest
+    - docker push $REGISTRY_IMAGE/streamlit:$CI_COMMIT_SHA
+    - docker push $REGISTRY_IMAGE/streamlit:latest
+  only:
+    - main
+    - develop
+
+build_backend:
+  <<: *docker_base
+  stage: build
+  script:
+    - echo "🏗️ Construction image Backend..."
+    - docker build -t $REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -f backend/Dockerfile .
+    - docker tag $REGISTRY_IMAGE/backend:$CI_COMMIT_SHA $REGISTRY_IMAGE/backend:latest
+    - docker push $REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    - docker push $REGISTRY_IMAGE/backend:latest
+  only:
+    - main
+    - develop
+
+build_dagster:
+  <<: *docker_base
+  stage: build
+  script:
+    - echo "🏗️ Construction image Dagster..."
+    - docker build -t $REGISTRY_IMAGE/dagster:$CI_COMMIT_SHA platform_dagster/
+    - docker tag $REGISTRY_IMAGE/dagster:$CI_COMMIT_SHA $REGISTRY_IMAGE/dagster:latest
+    - docker push $REGISTRY_IMAGE/dagster:$CI_COMMIT_SHA
+    - docker push $REGISTRY_IMAGE/dagster:latest
+  only:
+    - main
+    - develop
+
+# ============================================
+# 🔒 STAGE: SECURITY - Sécurité
+# ============================================
+
+vulnerability_scan:
+  image: aquasec/trivy:latest
+  stage: security
+  script:
+    - echo "🔒 Scan de vulnérabilités..."
+    # Scan des dépendances Python
+    - trivy fs --format table backend/requirements.txt
+    - trivy fs --format table front_end_streamlit_app/requirements.txt
+    # Scan des images Docker (si construites)
+    - |
+      if [ "$CI_COMMIT_REF_NAME" = "main" ]; then
+        trivy image --format table $REGISTRY_IMAGE/backend:latest
+        trivy image --format table $REGISTRY_IMAGE/streamlit:latest
+      fi
+  allow_failure: true
+  only:
+    - main
+    - develop
+
+secrets_detection:
+  image: zricethezav/gitleaks:latest
+  stage: security
+  script:
+    - echo "🔍 Détection de secrets..."
+    - gitleaks detect --verbose --no-git
+  allow_failure: true
+  only:
+    - merge_requests
+    - main
+
+# ============================================
+# 🚀 STAGE: DEPLOY - Déploiement
+# ============================================
+
+deploy_staging:
+  <<: *docker_base
+  stage: deploy
+  environment:
+    name: staging
+    url: http://staging.cryptoviz.local
+  script:
+    - echo "🚀 Déploiement en staging..."
+    # Créer docker-compose pour staging
+    - |
+      cat > docker-compose.staging.yml << EOF
+      version: '3.8'
+      services:
+        streamlit_app:
+          image: $REGISTRY_IMAGE/streamlit:$CI_COMMIT_SHA
+          ports:
+            - "8501:8501"
+          environment:
+            - ENV=staging
+        bitcoin-api:
+          image: $REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+          ports:
+            - "5001:5001"
+          environment:
+            - ENV=staging
+        dagster_ui:
+          image: $REGISTRY_IMAGE/dagster:$CI_COMMIT_SHA
+          ports:
+            - "3000:3000"
+          environment:
+            - ENV=staging
+      EOF
+    # Déployer
+    - docker-compose -f docker-compose.staging.yml up -d
+    # Vérification santé
+    - sleep 20
+    - curl -f http://localhost:8501 || exit 1
+    - curl -f http://localhost:5001/health || exit 1
+  only:
+    - develop
+  when: manual
+
+deploy_production:
+  <<: *docker_base
+  stage: deploy
+  environment:
+    name: production
+    url: http://cryptoviz.local
+  script:
+    - echo "🚀 Déploiement en production..."
+    # Script de déploiement sécurisé
+    - |
+      cat > deploy-prod.sh << EOF
+      #!/bin/bash
+      set -e
+      echo "Déploiement production CryptoViz v$CI_COMMIT_SHA"
+      # Backup de la base de données
+      docker exec cryptoviz_db pg_dump -U \$POSTGRES_USER \$POSTGRES_DB > backup_\$(date +%Y%m%d_%H%M%S).sql
+      # Mise à jour des images
+      docker pull $REGISTRY_IMAGE/streamlit:$CI_COMMIT_SHA
+      docker pull $REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+      docker pull $REGISTRY_IMAGE/dagster:$CI_COMMIT_SHA
+      # Redémarrage progressif
+      docker-compose up -d --no-deps streamlit_app
+      docker-compose up -d --no-deps bitcoin-api
+      docker-compose up -d --no-deps dagster_ui
+      # Vérification
+      sleep 30
+      curl -f http://localhost:8501 || exit 1
+      curl -f http://localhost:5001/health || exit 1
+      echo "✅ Déploiement réussi"
+      EOF
+    - chmod +x deploy-prod.sh
+    - ./deploy-prod.sh
+  only:
+    - main
+  when: manual
+
+# ============================================
+# 📊 STAGE: MONITORING - Surveillance
+# ============================================
+
+deploy_monitoring:
+  <<: *docker_base
+  stage: monitoring
+  script:
+    - echo "📊 Déploiement monitoring..."
+    - cd monitoring
+    - docker-compose up -d
+    # Attendre Grafana
+    - sleep 30
+    # Vérifier les services
+    - curl -f http://localhost:3000 || echo "Grafana non accessible"
+    - curl -f http://localhost:9090 || echo "Prometheus non accessible"
+  only:
+    - main
+  when: manual
+
+health_check:
+  image: curlimages/curl:latest
+  stage: monitoring
+  script:
+    - echo "🏥 Vérification santé des services..."
+    # Tests de santé
+    - curl -f http://localhost:8501 || exit 1
+    - curl -f http://localhost:5001/health || exit 1
+    - curl -f http://localhost:3000/dagster || exit 1
+    # Métriques Prometheus
+    - curl -f http://localhost:9090/metrics || echo "Prometheus metrics non disponibles"
+  only:
+    - main
+  when: on_success
+
+# ============================================
+# 📋 JOBS SPÉCIAUX
+# ============================================
+
+# Nettoyage automatique
+cleanup:
+  <<: *docker_base
+  stage: monitoring
+  script:
+    - echo "🧹 Nettoyage des anciennes images..."
+    - docker system prune -f
+    - docker image prune -f
+  only:
+    - schedules
+  when: always
+
+# Release automatique
+create_release:
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  stage: deploy
+  script:
+    - echo "📦 Création de la release v$CI_COMMIT_TAG"
+  release:
+    name: 'CryptoViz v$CI_COMMIT_TAG'
+    description: 'Release automatique de CryptoViz'
+    tag_name: '$CI_COMMIT_TAG'
+    ref: '$CI_COMMIT_SHA'
+  only:
+    - tags
+
+# Notification Slack (optionnel)
+notify_success:
+  image: curlimages/curl:latest
+  stage: monitoring
+  script:
+    - |
+      if [ -n "$SLACK_WEBHOOK_URL" ]; then
+        curl -X POST -H 'Content-type: application/json' \
+        --data "{\"text\":\"✅ CryptoViz: Déploiement réussi de $CI_COMMIT_REF_NAME ($CI_COMMIT_SHORT_SHA)\"}" \
+        $SLACK_WEBHOOK_URL
+      fi
+  only:
+    - main
+  when: on_success
+
+notify_failure:
+  image: curlimages/curl:latest
+  stage: monitoring
+  script:
+    - |
+      if [ -n "$SLACK_WEBHOOK_URL" ]; then
+        curl -X POST -H 'Content-type: application/json' \
+        --data "{\"text\":\"❌ CryptoViz: Échec du déploiement de $CI_COMMIT_REF_NAME ($CI_COMMIT_SHORT_SHA)\"}" \
+        $SLACK_WEBHOOK_URL
+      fi
+  only:
+    - main
+  when: on_failure

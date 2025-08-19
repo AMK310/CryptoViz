@@ -1,0 +1,10 @@
+flask
+flask-cors
+tensorflow
+numpy
+pandas
+psycopg2-binary
+sqlalchemy
+python-dotenv
+yfinance
+scikit-learn

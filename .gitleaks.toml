@@ -1,0 +1,44 @@
+# Configuration GitLeaks pour détecter les secrets
+
+[extend]
+# Utiliser les règles par défaut
+useDefault = true
+
+# Règles personnalisées
+[[rules]]
+description = "Clés API Bitcoin"
+regex = '''(?i)(bitcoin|btc).{0,20}[=:]\s*[0-9a-f]{32,}'''
+tags = ["api", "bitcoin"]
+
+[[rules]]
+description = "Clés Alpha Vantage"
+regex = '''(?i)(alpha.?vantage|av).{0,20}[=:]\s*[A-Z0-9]{16}'''
+tags = ["api", "alphavantage"]
+
+[[rules]]
+description = "Mots de passe PostgreSQL"
+regex = '''(?i)(postgres|psql).{0,20}(password|pwd|pass)[=:]\s*[^\s]{8,}'''
+tags = ["database", "postgres"]
+
+[[rules]]
+description = "Tokens Dagster"
+regex = '''(?i)dagster.{0,20}(token|key)[=:]\s*[a-zA-Z0-9_-]{20,}'''
+tags = ["dagster", "token"]
+
+# Fichiers à ignorer
+[allowlist]
+paths = [
+    '''\.md$''',
+    '''\.txt$''',
+    '''\.yml\.example$''',
+    '''\.env\.example$'''
+]
+
+# Mots à ignorer (false positives)
+regexes = [
+    '''EXAMPLE_PASSWORD''',
+    '''your_password_here''',
+    '''change_me''',
+    '''replace_with_actual''',
+    '''dummy_secret'''
+]

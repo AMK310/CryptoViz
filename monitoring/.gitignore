@@ -1,0 +1,9 @@
+# Données Grafana et Prometheus
+grafana/data/
+prometheus/data/
+
+# Logs
+*.log
+
+# Fichiers temporaires
+.env

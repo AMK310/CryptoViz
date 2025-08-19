@@ -1,0 +1,22 @@
+[flake8]
+max-line-length = 88
+ignore = 
+    E203,  # whitespace before ':'
+    W503,  # line break before binary operator
+    E501,  # line too long (handled by black)
+    F401,  # module imported but unused (handled by isort)
+exclude = 
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    .tox,
+    dist,
+    build,
+    *.egg,
+    tests/.venv,
+    docs/
+max-complexity = 10
+per-file-ignores =
+    __init__.py:F401
+    */migrations/*:E501

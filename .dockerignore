@@ -1,0 +1,78 @@
+# Fichiers et dossiers à ignorer lors de la construction Docker
+
+# Git
+.git
+.gitignore
+
+# Documentation
+README.md
+docs/
+*.md
+
+# Environnements de développement
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Tests
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Logs
+*.log
+logs/
+
+# Base de données
+*.db
+*.sqlite3
+
+# Dépendances locales
+node_modules/
+
+# Monitoring (pas nécessaire dans les images)
+monitoring/
+
+# CI/CD
+.gitlab-ci.yml
+.github/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environnements
+.env
+.env.local
+.env.*.local
+
+# Certificats
+*.pem
+*.key
+*.crt
+
+# Backups
+*.backup
+*.bak
+
+# Cache
+.cache/
+.npm/
+.yarn/
