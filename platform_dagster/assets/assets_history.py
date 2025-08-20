@@ -10,12 +10,11 @@ DAYS_HISTORY = 365
 CSV_FILENAME = "bitcoin_historical_metrics.csv"
 URL_PRICE_HISTORY = "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart"
 
-
 # mvrv asset
 @dg.asset(group_name="mvrv_score")
 def json_mvrv(context: dg.AssetExecutionContext, mvrv_score: MvrvScore) -> list[dict[str,str]]:
-    mvrv_score_year = mvrv_score.get_mvrv()
-    return mvrv_score_year
+    mvrv_score_value = mvrv_score.get_mvrv()
+    return mvrv_score_value
 
 @dg.asset(deps=["json_mvrv"],group_name="mvrv_score")
 def dataframe_mvrv(context: dg.AssetExecutionContext,json_mvrv: list[dict[str,str]] ) -> pd.DataFrame:
@@ -26,8 +25,8 @@ def dataframe_mvrv(context: dg.AssetExecutionContext,json_mvrv: list[dict[str,st
 #unique address asset
 @dg.asset(group_name="active_addresses")
 def json_unique_address(context: dg.AssetExecutionContext,unique_address: UniqueAddress) -> dict[str,Any]:
-    unique_address_year = unique_address.get_unique_address()
-    return unique_address_year
+    unique_address_value = unique_address.get_unique_address()
+    return unique_address_value
 
 @dg.asset(deps=["json_unique_address"],group_name="active_addresses")
 def dataframe_unique_address(context: dg.AssetExecutionContext,json_unique_address: dict[str,Any]) -> pd.DataFrame:

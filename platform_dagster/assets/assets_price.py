@@ -1,21 +1,18 @@
+from calendar import c
 import requests
 import pandas as pd
 import dagster as dg
-from datetime import datetime
-
+from datetime import datetime, timedelta
+from resources import PriceHistory
 #  CONFIG
 URL_PRICE_HISTORY = "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart"
 CSV_FILENAME = "bitcoin_historical_metrics.csv"
-DAYS_HISTORY = 365
 
 @dg.asset(group_name="price_history")
-def json_price_history(context: dg.AssetExecutionContext) -> dict[str,list]:
+def json_price_history(context: dg.AssetExecutionContext,price_history: PriceHistory) -> dict[str,list]:
     """Récupère l'historique des prix et market caps sur 'days' jours."""
-    params = {'vs_currency': 'usd', 'days': DAYS_HISTORY, 'interval': 'daily'}
-    response = requests.get(URL_PRICE_HISTORY, params=params)
-    response.raise_for_status()
-    data = response.json()
-    return data
+    json_price_history=price_history.get_price_history()
+    return json_price_history
 
 @dg.asset(deps=["json_price_history"],group_name="price_history")
 def dataframe_price_history(context: dg.AssetExecutionContext, json_price_history : dict[str,list]) -> pd.DataFrame:

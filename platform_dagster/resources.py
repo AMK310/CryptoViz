@@ -41,11 +41,26 @@ class FearAndGreed(dg.ConfigurableResource):
 
     @property
     def query_string(self) -> str:
-        # Correction : Ajout du 'f' au début de la chaîne pour en faire une f-string
         return f"https://api.alternative.me/fng/?limit={self.numberDay}"
     
     def get_fear_and_greed_metrics(self)-> list[dict[str,str]]:
         response = requests.get(self.query_string, timeout=5)
         response.raise_for_status()
         data = json.loads(response.content)['data']
+        return data
+    
+class PriceHistory(dg.ConfigurableResource):
+    vs_currency : str
+    numberDay : int
+    interval : str
+
+    @property
+    def query_string(self) -> str:
+        return "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart"
+
+    def get_price_history(self)-> dict[str,list]:
+        params = {'vs_currency': self.vs_currency, 'days': self.numberDay, 'interval': self.interval}
+        response = requests.get(self.query_string, params=params)
+        response.raise_for_status()
+        data = response.json()
         return data
