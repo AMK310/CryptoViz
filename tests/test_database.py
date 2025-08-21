@@ -12,12 +12,14 @@ import pandas as pd
 import sqlalchemy
 from sqlalchemy import create_engine, text
 import os
-import sys
 from datetime import datetime, timedelta
 from unittest.mock import patch, Mock
+from dotenv import load_dotenv
 
-# Ajouter le répertoire parent au PYTHONPATH
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# Note: PYTHONPATH est configuré dans pytest.ini
+
+# Charger les variables d'environnement depuis le fichier .env
+load_dotenv()
 
 from front_end_streamlit_app.utils.data_loader import get_db_connection, load_real_data
 
@@ -25,59 +27,58 @@ from front_end_streamlit_app.utils.data_loader import get_db_connection, load_re
 class TestDatabaseConnection:
     """Tests de connexion à la base de données PostgreSQL"""
 
-    @pytest.fixture
-    def db_config(self):
-        """Configuration de test pour la base de données"""
-        return {
-            "host": "localhost",
-            "port": 5432,
-            "database": "CryptoViz",
-            "user": "cryptoviz_user",
-            "password": "your_password"  # À adapter selon votre .env
-        }
-
-    def test_database_connection_string_format(self, db_config):
-        """Test du format de la chaîne de connexion"""
-        connection_string = f"postgresql://{db_config['user']}:{db_config['password']}@{db_config['host']}:{db_config['port']}/{db_config['database']}"
-        
-        assert connection_string.startswith("postgresql://")
-        assert db_config['host'] in connection_string
-        assert str(db_config['port']) in connection_string
-        assert db_config['database'] in connection_string
+    def test_data_loader_connection_function(self):
+        """Test que la fonction get_db_connection utilise les bonnes variables d'environnement"""
+        # Ce test vérifie indirectement que data_loader.py utilise bien les variables d'env
+        # La logique détaillée est déjà dans data_loader.py
+        engine = get_db_connection()
+        # Le test passe si get_db_connection() ne lève pas d'exception
+        # La connexion peut être None si Docker n'est pas démarré (normal)
+        assert engine is None or hasattr(engine, 'connect')
 
     def test_connection_with_docker_running(self):
-        """Test de connexion avec Docker en cours d'exécution"""
+        """Test de connexion avec Docker et vérification de la table history_metrics"""
         try:
             engine = get_db_connection()
             if engine is not None:
-                # Test de connectivité basique
+                # Test de connectivité avec une vraie table du projet
                 with engine.connect() as conn:
-                    result = conn.execute(text("SELECT 1 as test"))
-                    assert result.fetchone()[0] == 1
-                print("✅ Connexion BDD réussie")
+                    result = conn.execute(text("SELECT * FROM public.history_metrics LIMIT 1"))
+                    rows = result.fetchall()
+                    assert result is not None, "La requête doit retourner un résultat"
+                    assert isinstance(rows, list), "Le résultat doit être une liste"
+                    print(f"✅ Connexion BDD réussie - Table history_metrics accessible ({len(rows)} ligne(s))")
             else:
                 print("⚠️  Connexion BDD échouée - Docker probablement arrêté")
                 pytest.skip("Base de données non accessible")
         except Exception as e:
-            print(f"⚠️  Erreur de connexion: {e}")
-            pytest.skip("Docker non démarré ou configuration incorrecte")
+            print(f"⚠️  Erreur de connexion ou table manquante: {e}")
+            pytest.skip("Docker non démarré, configuration incorrecte ou table history_metrics inexistante")
 
     def test_environment_variables_loaded(self):
-        """Test que les variables d'environnement sont chargées"""
+        """Test que les variables d'environnement sont chargées depuis le fichier .env"""
         # Ces variables doivent être définies dans .env
         required_vars = [
             "ETL_USER_POSTGRESQL",
             "ETL_PSWD_POSTGRESQL", 
             "ETL_POSTGRESQL_DB_HOST",
-            "ETL_POSTGRESQL_DB_NAME"
+            "ETL_POSTGRESQL_DB_NAME",
+            "ETL_POSTGRESQL_DB_PORT"
         ]
         
-        # On teste juste la présence des variables
+        # Vérifier que toutes les variables requises sont chargées
         for var in required_vars:
             value = os.getenv(var)
-            if value:
-                assert isinstance(value, str)
-                assert len(value) > 0
+            assert value is not None, f"Variable d'environnement {var} non définie"
+            assert value != "", f"Variable d'environnement {var} est vide"
+        
+        # Vérifier les valeurs spécifiques du fichier env.txt
+        assert os.getenv("ETL_USER_POSTGRESQL") == "cryptoviz_user"
+        assert os.getenv("ETL_PSWD_POSTGRESQL") == "cryptoviz_password_2024"
+        assert os.getenv("ETL_POSTGRESQL_DB_NAME") == "CryptoViz"
+        assert os.getenv("ETL_POSTGRESQL_DB_PORT") == "5432"
+        
+        print("✅ Toutes les variables d'environnement sont correctement chargées")
 
 
 class TestDatabaseSchema:

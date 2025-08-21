@@ -4,8 +4,7 @@ import os
 from dotenv import load_dotenv
 import streamlit as st
 
-dotenv_path = os.path.join(os.path.dirname(__file__), '..', '..', '.env')
-load_dotenv(dotenv_path=dotenv_path)
+load_dotenv()
 
 DB_USER = os.getenv("ETL_USER_POSTGRESQL")
 DB_PASSWORD = os.getenv("ETL_PSWD_POSTGRESQL")
