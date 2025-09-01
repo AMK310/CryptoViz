@@ -5,7 +5,7 @@ from typing import Union
 
 def daily_schedule():
     run_date=datetime.now().strftime("%Y-%m-%d")
-    day_before = (datetime.now() - timedelta(days=1))
+    day_before = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
     return dg.RunRequest(
         run_key=run_date,
         run_config={
@@ -19,7 +19,7 @@ def daily_schedule():
                 "unique_address" :{
                     "config":{
                         "startDay":str(day_before),
-                        "timespan":f"{(datetime.now() - day_before).days}days"
+                        "timespan":f"1days"
 
                     }
                 },

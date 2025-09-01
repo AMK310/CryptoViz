@@ -1,0 +1,35 @@
+# --- Configuration de la base de données PostgreSQL ---
+
+# Nom d'utilisateur de la base de données PostgreSQL.
+ETL_USER_POSTGRESQL=
+
+# Mot de passe de la base de données PostgreSQL.
+ETL_PSWD_POSTGRESQL=
+
+# Hôte de la base de données (nom du service Docker si vous utilisez Docker Compose).
+ETL_POSTGRESQL_DB_HOST=
+
+# Port interne de la base de données PostgreSQL.
+ETL_POSTGRESQL_DB_PORT=
+
+# Nom de la base de données à utiliser.
+ETL_POSTGRESQL_DB_NAME=
+
+# --- Ports exposés sur votre machine hôte ---
+
+# Port sur lequel l'application Streamlit sera accessible depuis votre navigateur.
+HOST_PORT_STREAMLIT=
+
+# Port sur lequel l'interface utilisateur Dagster (Dagit) sera accessible.
+HOST_PORT_DAGSTER_UI=
+
+# Port sur lequel pgAdmin4 sera accessible depuis votre navigateur.
+HOST_PORT_PGADMIN=
+
+# --- Configuration pgAdmin4 ---
+
+# Email de connexion par défaut pour pgAdmin4.
+PGADMIN_DEFAULT_EMAIL=
+
+# Mot de passe de connexion par défaut pour pgAdmin4.
+PGADMIN_DEFAULT_PASSWORD=

@@ -1,78 +1,52 @@
-# Section des services, où chaque entrée représente un conteneur qui sera lancé.
+
 services:
   cryptoviz_db:
     image: postgres:17.5-alpine3.22
     container_name: cryptoviz_db
-    environment:
-      POSTGRES_DB: ${ETL_POSTGRESQL_DB_NAME}    
-      POSTGRES_USER: ${ETL_USER_POSTGRESQL}      
-      POSTGRES_PASSWORD: ${ETL_PSWD_POSTGRESQL}  
-    # Mappage des ports : "PORT_SUR_L_HOTE:PORT_DANS_LE_CONTENEUR".
-    # Permet d'accéder à la base de données depuis votre machine hôte via le port défini dans HOST_PORT_POSTGRESQL.
+    env_file: "./pgadmin/.env"
     ports:
-      - "${ETL_POSTGRESQL_DB_PORT}:5432"
-    # Persistance des données :
-    # 'db_data' est un volume nommé (défini en bas du fichier) qui va stocker les données de la base.
-    # Cela garantit que vos données ne sont pas perdues si le conteneur est supprimé.
+      - "5432:5432"
+
     volumes:
       - db_data:/var/lib/postgresql/data
-    # Vérification de l'état de santé du service.
-    # Dagster et Streamlit attendront que la base de données soit "healthy" (prête) avant de démarrer.
+
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"] # Commande pour vérifier la connexion
-      interval: 5s    # Vérifie toutes les 5 secondes
-      timeout: 5s     # Temps maximum pour que la commande réponde
-      retries: 3      # Nombre de tentatives avant de marquer le service comme "unhealthy"
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 3 
 
   # Service pgAdmin4 (interface d'administration PostgreSQL)
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: cryptoviz_pgadmin
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
-      PGADMIN_CONFIG_SERVER_MODE: 'False'  # Mode desktop (sans authentification supplémentaire)
+    env_file: "./pgadmin/.env"
     ports:
-      - "${HOST_PORT_PGADMIN}:80"
+      - "5050:80"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
-      - ./pgadmin_servers.json:/pgadmin4/servers.json:ro  # Configuration serveur automatique
+      - ./pgadmin_servers.json:/pgadmin4/servers.json:ro
     depends_on:
       cryptoviz_db:
         condition: service_healthy
 
-  # Service de l'interface utilisateur de Dagster (Dagit)
+  # Service de l'interface utilisateur de Dagster
   dagster_ui:
-    # Indique à Docker Compose de construire l'image localement.
+
     build:
-      context: . # Le contexte de construction est le répertoire courant (là où se trouve docker-compose.yml)
-      dockerfile: ./platform_dagster/Dockerfile # Chemin vers votre Dockerfile Dagster
-    # Nom du conteneur.
+      dockerfile: ./platform_dagster/Dockerfile
+
     container_name: dagster_ui
-    # MODIFICATION IMPORTANTE ICI : Utilise dagster-webserver avec workspace.yaml
-    # Ne lance plus le daemon intégré à Dagit.
+
     command: dagster-webserver -h 0.0.0.0 -p 3000 -w /opt/dagster/app/dagster_project/workspace.yaml
-    # Variables d'environnement passées au conteneur Dagster UI.
-    # Permet à l'application Dagster de se connecter à la base de données.
-    environment:
-      ETL_USER_POSTGRESQL: ${ETL_USER_POSTGRESQL}
-      ETL_PSWD_POSTGRESQL: ${ETL_PSWD_POSTGRESQL}
-      ETL_POSTGRESQL_DB_NAME: ${ETL_POSTGRESQL_DB_NAME}
-      ETL_POSTGRESQL_DB_HOST: ${ETL_POSTGRESQL_DB_HOST}   # IMPORTANT : Nom du service DB dans Docker Compose (pas localhost)
-      ETL_POSTGRESQL_DB_PORT: ${ETL_POSTGRESQL_DB_PORT}                        # Port interne de PostgreSQL
-      DAGSTER_HOME: /opt/dagster/app/dagster_home
-      PYTHONPATH: /opt/dagster/app/dagster_project
-    # Mappage des ports : Accès à l'interface Dagster depuis votre machine hôte.
+    env_file: "./platform_dagster/.env"
     ports:
-      - "${HOST_PORT_DAGSTER_UI}:3000"
-    # HEALTHCHECK MIS À JOUR
+      - "3000:3000"
     healthcheck:
       test: ["CMD-SHELL", "curl -f -X POST -H 'Content-Type: application/json' -d '{\"query\":\"{__typename}\"}' http://localhost:3000/graphql || exit 1"]
-      interval: 15s # Augmenter l'intervalle de vérification
-      timeout: 10s  # Augmenter le temps d'attente pour la réponse
-      retries: 10   # Augmenter le nombre de tentatives
-    # Monte votre code source Dagster du dossier local 'platform_dagster'
-    # dans le conteneur. Cela permet des modifications en direct sans reconstruire l'image.
+      interval: 15s
+      timeout: 10s
+      retries: 10
     volumes:
       - ./platform_dagster:/opt/dagster/app/dagster_project
       - dagster_home_data:/opt/dagster/app/dagster_home
@@ -92,14 +66,7 @@ services:
     # MODIFICATION IMPORTANTE ICI : Utilise dagster-daemon start avec workspace.yaml
     command: dagster-daemon run -w /opt/dagster/app/dagster_project/workspace.yaml
     # Variables d'environnement pour la connexion à la base de données, comme pour dagster_ui.
-    environment:
-      ETL_USER_POSTGRESQL: ${ETL_USER_POSTGRESQL}
-      ETL_PSWD_POSTGRESQL: ${ETL_PSWD_POSTGRESQL}
-      ETL_POSTGRESQL_DB_NAME: ${ETL_POSTGRESQL_DB_NAME}
-      ETL_POSTGRESQL_DB_HOST: ${ETL_POSTGRESQL_DB_HOST}
-      ETL_POSTGRESQL_DB_PORT: ${ETL_POSTGRESQL_DB_PORT}
-      DAGSTER_HOME: /opt/dagster/app/dagster_home
-      PYTHONPATH: /opt/dagster/app/dagster_project
+    env_file: "./platform_dagster/.env"
     # Monte le code source Dagster pour que le démon puisse le lire.
     volumes:
       - ./platform_dagster:/opt/dagster/app/dagster_project
@@ -113,30 +80,16 @@ services:
 
   # Service de l'application Streamlit (interface front-end)
   streamlit_app:
-    # Indique à Docker Compose de construire l'image Streamlit.
     build:
-      context: .
-      dockerfile: ./front_end_streamlit_app/Dockerfile # Chemin vers votre Dockerfile Streamlit
-    # Nom du conteneur.
+      dockerfile: ./front_end_streamlit_app/Dockerfile
     container_name: streamlit_app
-    # Commande pour lancer l'application Streamlit.
     command: streamlit run /app/streamlit_project/app.py --server.port 8501 --server.address 0.0.0.0
-    # Variables d'environnement pour la connexion de Streamlit à la base de données.
-    environment:
-      ETL_USER_POSTGRESQL: ${ETL_USER_POSTGRESQL}
-      ETL_PSWD_POSTGRESQL: ${ETL_PSWD_POSTGRESQL}
-      ETL_POSTGRESQL_DB_NAME: ${ETL_POSTGRESQL_DB_NAME}
-      ETL_POSTGRESQL_DB_HOST: ${ETL_POSTGRESQL_DB_HOST}      # IMPORTANT : Le nom du service DB (pas localhost)
-      ETL_POSTGRESQL_DB_PORT: ${ETL_POSTGRESQL_DB_PORT}      # Port interne du conteneur Postgres
-    # Mappage des ports : Accès à l'application Streamlit depuis votre machine hôte.
+
+    env_file: "./front_end_streamlit_app/.env"
     ports:
-      - "${HOST_PORT_STREAMLIT}:8501" # Mappez le port Streamlit
-    # Monte votre code source Streamlit pour des modifications en direct.
+      - "8501:8501"
     volumes:
       - ./front_end_streamlit_app:/app/streamlit_project
-    # Dépendances :
-    # Streamlit attend que la DB soit prête.
-    # Il attend aussi que l'UI de Dagster ait démarré (facultatif mais logique si Streamlit en dépend).
     depends_on:
       cryptoviz_db:
         condition: service_healthy
@@ -145,22 +98,11 @@ services:
     networks:
       - default
       - bitcoin-network
-
-  # Service backend Flask pour prédictions ML
   bitcoin-api:
     build:
-      context: .
       dockerfile: ./backend/Dockerfile
     container_name: bitcoin-prediction-api
-    environment:
-      ETL_USER_POSTGRESQL: ${ETL_USER_POSTGRESQL}
-      ETL_PSWD_POSTGRESQL: ${ETL_PSWD_POSTGRESQL}
-      ETL_POSTGRESQL_DB_NAME: ${ETL_POSTGRESQL_DB_NAME}
-      ETL_POSTGRESQL_DB_HOST: ${ETL_POSTGRESQL_DB_HOST}
-      ETL_POSTGRESQL_DB_PORT: ${ETL_POSTGRESQL_DB_PORT}
-      FLASK_ENV: production
-      PYTHONPATH: /app
-      PYTHONUNBUFFERED: 1
+    env_file: "./backend/.env"
     ports:
       - "5001:5001"
     volumes:
@@ -175,6 +117,86 @@ services:
       start_period: 40s
     networks:
       - bitcoin-network
+  tests:
+    build: 
+      context: ./tests
+    env_file: "./tests/.env"
+
+  # Prometheus - Collecte de métriques
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: cryptoviz-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--storage.tsdb.retention.time=7d'
+    networks:
+      - monitoring
+      - default
+
+  # Grafana - Visualisation
+  grafana:
+    image: grafana/grafana:latest
+    container_name: cryptoviz-grafana
+    restart: unless-stopped
+    ports:
+      - "80:3000"
+    env_file : "./monitoring/.env"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - monitoring
+    depends_on:
+      - prometheus
+
+  # Node Exporter - Métriques système
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: cryptoviz-node-exporter
+    restart: unless-stopped
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    networks:
+      - monitoring
+
+  # cAdvisor - Métriques containers
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cryptoviz-cadvisor
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    privileged: true
+    devices:
+      - /dev/kmsg
+    networks:
+      - monitoring
 
 # Définition des volumes nommés.
 # 'db_data' est utilisé par le service cryptoviz_db pour persister ses données sur l'hôte.
@@ -183,8 +205,13 @@ volumes:
   db_data:
   dagster_home_data:
   pgadmin_data:
+  prometheus_data:
+  grafana_data:
+
 
 # Définition des réseaux
 networks:
   bitcoin-network:
+    driver: bridge
+  monitoring:
     driver: bridge

@@ -78,58 +78,31 @@ def run_command(command, description, timeout=60):
         print(f"💥 {description} - ERREUR: {str(e)}")
         return False, str(e), 0
 
-def get_python_executable():
-    """Détermine le bon exécutable Python à utiliser"""
-    # Si on est déjà dans un venv, utiliser python
-    if ".venv" in sys.executable:
-        return "python"
-    
-    # Vérifier le venv local dans tests/
-    tests_dir = Path("tests")
-    local_venv = tests_dir / ".venv"
-    
-    if local_venv.exists():
-        # Windows
-        if platform.system().lower() == "windows":
-            python_exe = local_venv / "Scripts" / "python.exe"
-            if python_exe.exists():
-                return str(python_exe)
-        else:
-            # Unix/Linux/macOS
-            python_exe = local_venv / "bin" / "python"
-            if python_exe.exists():
-                return str(python_exe)
-    
-    # Fallback vers python système
-    return "python"
-
 
 def run_tests():
     """Exécute tous les tests"""
     print_banner()
     
-    # Détecter le bon exécutable Python
-    python_cmd = get_python_executable()
     
     # Configuration des tests
     tests_config = [
         {
-            "command": f'"{python_cmd}" -m pytest tests/test_database.py --tb=no -q',
+            "command": f'python3 -m pytest tests/test_database.py --tb=no -q',
             "description": "Tests Base de Données PostgreSQL",
             "timeout": 45
         },
         {
-            "command": f'"{python_cmd}" -m pytest tests/test_api_real.py --tb=no -q',
+            "command": f'python3 -m pytest tests/test_api_real.py --tb=no -q',
             "description": "Tests API Backend Flask",
             "timeout": 60
         },
         {
-            "command": f'"{python_cmd}" -m pytest tests/test_ml_model.py --tb=no -q',
+            "command": f'python3 -m pytest tests/test_ml_model.py --tb=no -q',
             "description": "Tests Modèle Machine Learning",
             "timeout": 45
         },
         {
-            "command": f'"{python_cmd}" -m pytest tests/test_streamlit_docker.py --tb=no -q',
+            "command": f'python3 -m pytest tests/test_streamlit_docker.py --tb=no -q',
             "description": "Tests Application Streamlit",
             "timeout": 60
         }
@@ -162,7 +135,7 @@ def run_tests():
     print(f"{Colors.BLUE}📊 TESTS DE COUVERTURE{Colors.RESET}")
     print("-" * 50)
     
-    coverage_command = f'"{python_cmd}" -m pytest tests/test_database.py tests/test_api_real.py tests/test_ml_model.py --tb=no -q --cov=front_end_streamlit_app --cov=backend --cov-report=term-missing'
+    coverage_command = f'python3 -m pytest tests/test_database.py tests/test_api_real.py tests/test_ml_model.py --tb=no -q --cov=front_end_streamlit_app --cov=backend --cov-report=term-missing'
     
     success, output, elapsed = run_command(
         coverage_command,

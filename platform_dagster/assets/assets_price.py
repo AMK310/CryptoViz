@@ -6,7 +6,6 @@ from datetime import datetime, timedelta
 from resources import PriceHistory
 #  CONFIG
 URL_PRICE_HISTORY = "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart"
-CSV_FILENAME = "bitcoin_historical_metrics.csv"
 
 @dg.asset(group_name="price_history")
 def json_price_history(context: dg.AssetExecutionContext,price_history: PriceHistory) -> dict[str,list]:

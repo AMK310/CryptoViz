@@ -24,6 +24,7 @@ def get_db_connection():
             connection.execute(text("SELECT 1"))
         return engine
     except Exception as e:
+        print(f"Erreur de connexion à la base de données : {e}")
         st.error(f"Erreur de connexion à la base de données : {e}")
         return None
 

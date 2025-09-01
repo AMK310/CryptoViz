@@ -7,6 +7,63 @@ import requests
 from utils.data_loader import get_db_connection, load_real_data, rename_columns
 import json
 
+@st.cache_data(ttl=600)
+def load_real_data(_engine):
+    if _engine is None:
+        st.error("❌ La connexion à la base de données a échoué. Impossible de charger les données.")
+        return pd.DataFrame()
+
+    try:
+        query = """
+        SELECT
+            hm.date,
+            md.price_usd,
+            md.market_cap,
+            hm.active_addresses,
+            hm.fear_greed_index,
+            hm.fear_greed_classification,
+            hm.mvrv_z_score
+        FROM
+            history_metrics hm
+        JOIN
+            market_data md ON hm.date = md.date
+        ORDER BY
+            hm.date ASC;
+        """
+
+        df = pd.read_sql(query, _engine)
+        df['date'] = pd.to_datetime(df['date'])
+
+        # --- NOUVELLE LOGIQUE DE CONVERSION DE TYPE ---
+        # Convertir 'mvrv_z_score' et 'fear_greed_index' en numérique, gérant les erreurs
+        for col in ['mvrv_z_score', 'fear_greed_index']:
+            # Utiliser pd.to_numeric avec errors='coerce' pour transformer les non-numériques en NaN
+            # Puis fillna(0) pour gérer les NaN résultants (ou une autre valeur par défaut)
+            df[col] = pd.to_numeric(df[col], errors='coerce').fillna(0)
+        # --- FIN DE LA NOUVELLE LOGIQUE ---
+
+
+        # Simulations si non disponibles (logique existante)
+        if 'RSI14' not in df.columns:
+            df['RSI14'] = np.random.uniform(20, 80, len(df))
+        if 'MM200' not in df.columns and len(df) >= 200:
+            df['MM200'] = df['price_usd'].rolling(window=200).mean().fillna(method='bfill')
+        elif 'MM200' not in df.columns:
+            df['MM200'] = df['price_usd']
+        if 'CPI (%)' not in df.columns:
+            df['CPI (%)'] = np.random.uniform(2.5, 3.5, len(df))
+        if 'M2 (B$)' not in df.columns:
+            df['M2 (B$)'] = np.linspace(21000, 22000, len(df))
+        if 'CME Gap Present' not in df.columns:
+            df['CME Gap Present'] = np.random.choice([True, False], len(df))
+
+        return df
+
+    except Exception as e:
+        st.error(f"Erreur lors du chargement des données depuis PostgreSQL : {e}")
+        logger.error(f"Erreur détaillée lors du chargement des données : {e}\n{traceback.format_exc()}")
+        return pd.DataFrame()
+
 # Configuration de la page
 st.set_page_config(layout="wide", page_title="Portefeuille Bitcoin", page_icon="💼")
 
@@ -503,6 +560,37 @@ if st.session_state.portfolio_data:
                 format_currency(scenario_pnl),
                 delta=f"{scenario_roi:+.2f}%"
             )
+    # -----------------------
+    # Chargement des données
+    # -----------------------
+    engine = get_db_connection()
+    data = load_real_data(engine)
+
+    if data.empty:
+        st.error("❌ Impossible de charger les données depuis la base PostgreSQL.")
+        st.stop()
+
+    # Renommer les colonnes pour l’interface utilisateur
+    data = data.rename(columns={
+        'date': 'Date',
+        'price_usd': 'BTC/USD',
+        'active_addresses': 'Adresses actives (k)',
+        'mvrv_z_score': 'Z-Score MVRV',
+        'fear_greed_index': 'Fear & Greed Index'
+    })
+
+    # Vérification des colonnes essentielles
+    required_cols = ['Date', 'BTC/USD', 'RSI14', 'MM200', 'Adresses actives (k)',
+                    'Z-Score MVRV', 'CPI (%)', 'M2 (B$)', 'Fear & Greed Index', 'CME Gap Present']
+    # -----------------------
+    # UI
+    # -----------------------
+    st.title("CryptoBot - Tableau de bord décisionnel")
+
+    # Résumé synthétique
+    st.header("📈 Résumé de la tendance actuelle")
+    latest = data.iloc[-1]
+    st.metric("Cours BTC/USD", f"{latest['BTC/USD']:.0f} $")
 
 else:
     # Message si aucune transaction
@@ -545,3 +633,4 @@ st.markdown("""
 }
 </style>
 """, unsafe_allow_html=True)
+
